@@ -805,10 +805,6 @@ aba_principal, aba_economia, aba_educ, aba_ecosol, aba_ref = st.tabs(["🗺️ V
 # CONTEÚDO DA ABA 1: VISÃO GERAL
 # ==============================================================================
 with aba_principal:
-  
-    st.subheader(" 🌍 Distribuição das Áreas de Influência")
-    st.plotly_chart(fig, use_container_width=True)
-    st.markdown("<br>", unsafe_allow_html=True)
 
     st.markdown("#### Recorte Geográfico")
     st.markdown(
@@ -821,6 +817,13 @@ with aba_principal:
             * **AII:** Área de influência indireta.
             """
         )
+
+    
+    st.subheader(" 🌍 Distribuição das Áreas de Influência")
+    st.plotly_chart(fig, use_container_width=True)
+    st.markdown("<br>", unsafe_allow_html=True)
+
+
 
     st.divider()
   
