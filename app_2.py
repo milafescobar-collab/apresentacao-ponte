@@ -807,16 +807,17 @@ aba_principal, aba_economia, aba_educ, aba_ecosol, aba_ref = st.tabs(["🗺️ V
 with aba_principal:
 
     st.subheader(" 🌍 Distribuição das Áreas de Influência")
+    st.plotly_chart(fig, use_container_width=True)
+    st.markdown("<br>", unsafe_allow_html=True)
+
+
     st.markdown("#### Recorte Geográfico")
     st.markdown(
             """
             Municípios do Estado da Bahia impactados pelo empreendimento.  
             Áreas de Influência classificadas de acordo com Relatório de Impacto Ambiental - RIMA.  
         )
-
-    st.plotly_chart(fig, use_container_width=True)
-    st.markdown("<br>", unsafe_allow_html=True)
-
+        
     st.divider()
 
   
