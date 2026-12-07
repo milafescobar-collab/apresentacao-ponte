@@ -816,7 +816,7 @@ with aba_principal:
             """
             Municípios do Estado da Bahia impactados pelo empreendimento.  
             Áreas de Influência classificadas de acordo com Relatório de Impacto Ambiental - RIMA.  
-        )
+        """)
         
     st.divider()
 
