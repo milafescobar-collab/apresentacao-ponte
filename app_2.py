@@ -176,11 +176,13 @@ fig = px.choropleth_map(
     labels={'area_influencia': 'Área de influência'},
     hover_name="municipio",
     hover_data={
-        "Pescadores": True,
         "area_influencia": False,
         "codigo_ibge": False,
+        "Pescadores": True,
         "comunidades_quilombolas": True,
+        "quilombolas": True,
         "localidades_indigenas": True,
+        "indigenas": True,
         "territorio_identidade": True
     },
     zoom=7,
