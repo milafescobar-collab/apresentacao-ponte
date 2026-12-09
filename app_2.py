@@ -173,7 +173,15 @@ fig = px.choropleth_map(
     featureidkey="properties.id",
     color="area_influencia",
     color_discrete_map=mapa_de_cores,
-    labels={'area_influencia': 'Área de influência'},
+    labels={
+        "area_influencia": "Área de influência",
+        "Pescadores": "Pescadores",
+        "comunidades_quilombolas": "Comunidades Quilombolas",
+        "quilombolas": "População Quilombola",
+        "localidades_indigenas": "Localidades Indígenas",
+        "indigenas": "População Indígena",
+        "territorio_identidade": "Território de Identidade"
+    },
     hover_name="municipio",
     hover_data={
         "area_influencia": False,
