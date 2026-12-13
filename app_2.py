@@ -17,12 +17,8 @@ import plotly.io as pio
 import json
 import plotly.graph_objects as go
 
-# FORÇAR ABERTURA NO NAVEGADOR (Configuração para o Spyder)
-pio.renderers.default = 'browser' 
-
-
 # %% ==============================================================================
-# CONFIGURANDO PÁGINA NA WEB
+# PÁGINA
 # =================================================================================
 
 st.set_page_config(page_title="Meu Dashboard", layout="wide")
@@ -44,7 +40,7 @@ st.write("---")
 
 
 # %% ==============================================================================
-# IMPORTANDO ARQUIVO
+# DADOS
 # =================================================================================
 
 tabela = pd.read_csv("dados/df.csv",
