@@ -17,25 +17,33 @@ import plotly.io as pio
 import json
 import plotly.graph_objects as go
 
-# FORÇAR ABERTURA NO NAVEGADOR (Configuração para o Spyder)
-pio.renderers.default = 'browser' 
-
-
 # %% ==============================================================================
-# CONFIGURANDO PÁGINA NA WEB
+# PÁGINA
 # =================================================================================
 
 st.set_page_config(page_title="Meu Dashboard", layout="wide")
 st.title("Relatório de Impacto nas Áreas de Influência")
 st.subheader("Sistema Rodoviário Ponte Salvador - Ilha de Itaparica")
+st.markdown(
+    """
+    <style>
+    [data-testid="stImage"] img {
+        height: 600px;
+        object-fit: cover;
+    }
+    </style>
+    """,
+    unsafe_allow_html=True
+)
+st.image("dados/imagem_capa.jpg", width="stretch")
 st.write("---")
 
 
 # %% ==============================================================================
-# IMPORTANDO ARQUIVO
+# DADOS
 # =================================================================================
 
-tabela = pd.read_csv("dados/dados_tabelados_pescadores.csv",
+tabela = pd.read_csv("dados/df.csv",
                      encoding="latin-1",
                      sep=";")
 
@@ -161,14 +169,24 @@ fig = px.choropleth_map(
     featureidkey="properties.id",
     color="area_influencia",
     color_discrete_map=mapa_de_cores,
-    labels={'area_influencia': 'Área de influência'},
+    labels={
+        "area_influencia": "Área de influência",
+        "Pescadores": "Pescadores",
+        "comunidades_quilombolas": "Comunidades Quilombolas",
+        "quilombolas": "População Quilombola",
+        "localidades_indigenas": "Localidades Indígenas",
+        "indigenas": "População Indígena",
+        "territorio_identidade": "Território de Identidade"
+    },
     hover_name="municipio",
     hover_data={
-        "Pescadores": True,
         "area_influencia": False,
         "codigo_ibge": False,
+        "Pescadores": True,
         "comunidades_quilombolas": True,
+        "quilombolas": True,
         "localidades_indigenas": True,
+        "indigenas": True,
         "territorio_identidade": True
     },
     zoom=7,
@@ -780,38 +798,39 @@ fig_mapa_empsol.update_layout(
 
 
 # %% ==========================================================================
-# CRIAÇÃO DAS ABAS DO STREAMLIT
+# ABAS
 # =============================================================================
 
-aba_principal, aba_economia, aba_educ, aba_ecosol, aba_ref = st.tabs(["🗺️ Visão Geral e Comunidades Impactadas",
-                                                                      "📈 Indicadores Econômicos",
-                                                                      "🎓 Educação e Qualificação Profissional",
-                                                                      "👩‍🔧Empreendimentos Econômicos Solidários",
-                                                                      "📜 Notas estatísticas e Referências"])
+aba_vs,aba_com_trad, aba_economia, aba_educ, aba_ecosol, aba_ref = st.tabs(["🗺️ Visão Geral",
+                                                                           "Comunidades Tradicionais",
+                                                                           "📈 Indicadores Econômicos",
+                                                                           "🎓 Educação e Qualificação Profissional",
+                                                                           "👩‍🔧Empreendimentos Econômicos Solidários",
+                                                                           "📜 Notas estatísticas e Referências"])
+
+
+
 
 # ==============================================================================
-# CONTEÚDO DA ABA 1: VISÃO GERAL
+# ABA 1: VISÃO GERAL
 # ==============================================================================
-with aba_principal:
-  
+with aba_vs:
     st.subheader(" 🌍 Distribuição das Áreas de Influência")
-    st.plotly_chart(fig, use_container_width=True)
-    st.markdown("<br>", unsafe_allow_html=True)
-
     st.markdown("#### Recorte Geográfico")
     st.markdown(
             """
             Municípios do Estado da Bahia impactados pelo empreendimento.  
-            Áreas de Influência classificadas de acordo com Relatório de Impacto Ambiental - RIMA.  
-            **Nomenclatura:** 
-            * **ADA:** Área diretamente afetada.
-            * **AID:** Área de influência direta.
-            * **AII:** Área de influência indireta.
-            """
-        )
+            Áreas de Influência classificadas de acordo com o Relatório de Impacto Ambiental - RIMA.  
+            """)
+    st.plotly_chart(fig, use_container_width=True)
+    st.markdown("<br>", unsafe_allow_html=True)
 
-    st.divider()
-  
+
+# ==============================================================================
+# ABA 2: COMUNIDADES TRADICIONAIS
+# ==============================================================================
+with aba_com_trad:
+     
     st.subheader("🚣 Pescadores")
     col_pesc_1, col_pesc_2 = st.columns(2)
     with col_pesc_1:
@@ -839,7 +858,6 @@ with aba_principal:
       
     st.divider()
 
-  
     st.subheader(" Distribuição Regional das Populações Tradicionais")
     col_mapa_abs, col_mapa_rel = st.columns(2)
     with col_mapa_abs:
