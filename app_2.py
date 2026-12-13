@@ -801,11 +801,12 @@ fig_mapa_empsol.update_layout(
 # ABAS
 # =============================================================================
 
-aba_vs,aba_com_trad aba_economia, aba_educ, aba_ecosol, aba_ref = st.tabs(["🗺️ Visão Geral e Comunidades Impactadas",
-                                                                      "📈 Indicadores Econômicos",
-                                                                      "🎓 Educação e Qualificação Profissional",
-                                                                      "👩‍🔧Empreendimentos Econômicos Solidários",
-                                                                      "📜 Notas estatísticas e Referências"])
+aba_vs,aba_com_trad aba_economia, aba_educ, aba_ecosol, aba_ref = st.tabs(["🗺️ Visão Geral",
+                                                                           "Comunidades Tradicionais",
+                                                                           "📈 Indicadores Econômicos",
+                                                                           "🎓 Educação e Qualificação Profissional",
+                                                                           "👩‍🔧Empreendimentos Econômicos Solidários",
+                                                                           "📜 Notas estatísticas e Referências"])
 
 
 
@@ -813,7 +814,7 @@ aba_vs,aba_com_trad aba_economia, aba_educ, aba_ecosol, aba_ref = st.tabs(["🗺
 # ==============================================================================
 # ABA 1: VISÃO GERAL
 # ==============================================================================
-with aba_com_trad:
+with aba_vs:
     st.subheader(" 🌍 Distribuição das Áreas de Influência")
     st.markdown("#### Recorte Geográfico")
     st.markdown(
