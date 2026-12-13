@@ -798,20 +798,22 @@ fig_mapa_empsol.update_layout(
 
 
 # %% ==========================================================================
-# CRIAÇÃO DAS ABAS DO STREAMLIT
+# ABAS
 # =============================================================================
 
-aba_principal, aba_economia, aba_educ, aba_ecosol, aba_ref = st.tabs(["🗺️ Visão Geral e Comunidades Impactadas",
+aba_vs,aba_com_trad aba_economia, aba_educ, aba_ecosol, aba_ref = st.tabs(["🗺️ Visão Geral e Comunidades Impactadas",
                                                                       "📈 Indicadores Econômicos",
                                                                       "🎓 Educação e Qualificação Profissional",
                                                                       "👩‍🔧Empreendimentos Econômicos Solidários",
                                                                       "📜 Notas estatísticas e Referências"])
 
-# ==============================================================================
-# CONTEÚDO DA ABA 1: VISÃO GERAL
-# ==============================================================================
-with aba_principal:
 
+
+
+# ==============================================================================
+# ABA 1: VISÃO GERAL
+# ==============================================================================
+with aba_com_trad:
     st.subheader(" 🌍 Distribuição das Áreas de Influência")
     st.markdown("#### Recorte Geográfico")
     st.markdown(
@@ -822,9 +824,12 @@ with aba_principal:
     st.plotly_chart(fig, use_container_width=True)
     st.markdown("<br>", unsafe_allow_html=True)
 
-    st.divider()
 
-  
+# ==============================================================================
+# ABA 2: COMUNIDADES TRADICIONAIS
+# ==============================================================================
+with aba_com_trad:
+     
     st.subheader("🚣 Pescadores")
     col_pesc_1, col_pesc_2 = st.columns(2)
     with col_pesc_1:
@@ -852,7 +857,6 @@ with aba_principal:
       
     st.divider()
 
-  
     st.subheader(" Distribuição Regional das Populações Tradicionais")
     col_mapa_abs, col_mapa_rel = st.columns(2)
     with col_mapa_abs:
