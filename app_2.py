@@ -801,7 +801,7 @@ fig_mapa_empsol.update_layout(
 # ABAS
 # =============================================================================
 
-aba_vs,aba_com_trad aba_economia, aba_educ, aba_ecosol, aba_ref = st.tabs(["🗺️ Visão Geral",
+aba_vs,aba_com_trad, aba_economia, aba_educ, aba_ecosol, aba_ref = st.tabs(["🗺️ Visão Geral",
                                                                            "Comunidades Tradicionais",
                                                                            "📈 Indicadores Econômicos",
                                                                            "🎓 Educação e Qualificação Profissional",
