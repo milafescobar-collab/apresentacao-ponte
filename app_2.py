@@ -602,27 +602,19 @@ fig_mapa_pop_trad_rel.update_layout(
 
 # ABA INDICADORES SOCIOECONÔMICOS =============================================
 
+
 # %% 7. MAPA DENSIDADE POPULACIONAL
 
-valores = df_filtrado["densidade_demografica_hab_km"].dropna()
-quantis = np.quantile(valores, [0.0, 0.20, 0.40, 0.60, 0.80, 0.95, 1.0])
-
-# Garante valores estritamente crescentes caso haja empates e normaliza entre 0 e 1
-quantis_unicos = np.maximum.accumulate(quantis)
-posicoes = (quantis_unicos - quantis_unicos.min()) / (quantis_unicos.max() - quantis_unicos.min())
-posicoes = np.clip(posicoes, 0, 1)
-
-# 7 cores extraídas sequencialmente da paleta Plasma
-cores_plasma = ["#0d0887", "#5302a3", "#8b0aa5", "#b83289", "#db5c68", "#f48849", "#f0f921"]
-escala_quantis = list(zip(posicoes, cores_plasma))
+# Transformar em escala log:
+df_filtrado["log_densidade"] = np.log10(df_filtrado["densidade_demografica_hab_km"].clip(lower=1))
 
 fig_mapa_dens_dem = px.choropleth_map(
     df_filtrado, 
     geojson=geojson_bahia,
     locations="codigo_ibge",
     featureidkey="properties.id",
-    color="densidade_demografica_hab_km",
-    color_continuous_scale=escala_quantis,
+    color="log_densidade",
+    color_continuous_scale="Plasma",
     labels={
         "area_influencia": "Área de Influência",
         "densidade_demografica": "Densidade Demográfica",
@@ -635,6 +627,7 @@ fig_mapa_dens_dem = px.choropleth_map(
     },
     hover_name="municipio",
     hover_data={
+        "log_densidade": False,  # Oculta o valor em log no tooltip
         "Pescadores": False,
         "area_influencia": True,
         "densidade_demografica": True,
@@ -656,12 +649,17 @@ fig_mapa_dens_dem = px.choropleth_map(
     opacity=0.8
 )
 
+# Converte os rótulos da barra de cores de volta para os valores reais
+ticks_reais = [20, 50, 150, 500, 1500, 3500]
 fig_mapa_dens_dem.update_layout(
     margin={"r": 0, "t": 0, "l": 0, "b": 0},
-    coloraxis_colorbar=dict(title="Densidade (hab./km²)")
+    coloraxis_colorbar=dict(
+        title="Densidade (hab./km²)",
+        tickvals=np.log10(ticks_reais),
+        ticktext=[f"{v:,}".replace(",", ".") for v in ticks_reais]
+    )
 )
 fig_mapa_dens_dem.update_traces(marker_line_width=0.5, marker_line_color="white")
-
 
 
 # %% 8. TREEMAP com PIB 
