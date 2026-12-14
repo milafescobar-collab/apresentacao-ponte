@@ -601,14 +601,17 @@ fig_mapa_pop_trad_rel.update_layout(
 
 # ABA INDICADORES SOCIOECONÔMICOS =============================================
 
-df_filtrado["log_densidade"] = np.log10(df_filtrado["densidade_demografica_hab_km"].clip(lower=1))
+# %% 7. MAPA DENSIDADE POPULACIONAL - OPÇÃO 2 (TETO TRUNCADO)
+
+teto_escala = 500  # Ajuste este valor se quiser mais ou menos contraste
 
 fig_mapa_dens_dem = px.choropleth_map(
     df_filtrado, 
     geojson=geojson_bahia,
     locations="codigo_ibge",
     featureidkey="properties.id",
-    color="log_densidade",
+    color="densidade_demografica_hab_km",
+    range_color=[0, teto_escala],
     color_continuous_scale="Plasma",
     labels={
         "area_influencia": "Área de Influência",
@@ -622,7 +625,6 @@ fig_mapa_dens_dem = px.choropleth_map(
     },
     hover_name="municipio",
     hover_data={
-        "log_densidade": False,  # Oculta o valor em log no tooltip
         "Pescadores": False,
         "area_influencia": True,
         "densidade_demografica": True,
@@ -644,17 +646,16 @@ fig_mapa_dens_dem = px.choropleth_map(
     opacity=0.8
 )
 
-# Converte os rótulos da barra de cores de volta para os valores reais
-ticks_reais = [20, 50, 150, 500, 1500, 3500]
 fig_mapa_dens_dem.update_layout(
     margin={"r": 0, "t": 0, "l": 0, "b": 0},
     coloraxis_colorbar=dict(
         title="Densidade (hab./km²)",
-        tickvals=np.log10(ticks_reais),
-        ticktext=[f"{v:,}".replace(",", ".") for v in ticks_reais]
+        tickvals=[0, 100, 200, 300, 400, 500],
+        ticktext=["0", "100", "200", "300", "400", "500+"]
     )
 )
 fig_mapa_dens_dem.update_traces(marker_line_width=0.5, marker_line_color="white")
+
 
 
 # %% 8. TREEMAP com PIB 
