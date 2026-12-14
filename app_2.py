@@ -1078,6 +1078,19 @@ correcoes_cursos = {
     "Social Midia": "Social Media",
 }
 
+# Explode a coluna de cursos para contagem real por curso e por município
+df_pmq_cursos = (
+    df_filtrado[["codigo_ibge", "municipio", "area_influencia", "territorio_identidade", "projetos_pmq", "cursos"]]
+    .dropna(subset=["cursos"])
+    .assign(curso=lambda d: d["cursos"].str.split("\n"))
+    .explode("curso")
+)
+df_pmq_cursos["curso"] = df_pmq_cursos["curso"].str.strip().replace(correcoes_cursos)
+df_pmq_cursos = df_pmq_cursos[df_pmq_cursos["curso"] != ""]
+
+
+
+
 # %% 13. MAPA INTERATIVO DA TX PESSOAS NO PBF
 fig_mapa_pbf = px.choropleth_map(
     df_filtrado,
