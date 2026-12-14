@@ -1339,11 +1339,52 @@ with aba_economia:
     st.write("")
     
 
-
     with st.container(border=True):
         st.subheader("Valor Agregado Bruto - % (2021)")
         exibir_grafico(fig_vab)
 
+    # Faixa de KPIs de Emprego Formal
+    tot_est = df_emp["estoque_emprego_formal_valor"].sum()
+    tot_saldo = df_emp["saldo_emp_formal_valor"].sum()
+    qtd_neg = (df_emp["saldo_emp_formal_valor"] < 0).sum()
+    taxa_geral = (tot_saldo / tot_est * 100) if tot_est > 0 else 0
+
+    e1, e2, e3, e4 = st.columns(4)
+    e1.metric("Estoque de Empregos Formais", f"{tot_est:,.0f}".replace(",", "."))
+    e2.metric("Saldo Líquido", f"{tot_saldo:+,.0f}".replace(",", "."))
+    e3.metric("Variação Relativa (Saldo/Estoque)", f"{taxa_geral:+.2f}%".replace(".", ","))
+    e4.metric("Municípios com Saldo Negativo", f"{qtd_neg} de {len(df_emp)}")
+
+    st.write("")
+
+    # Linha: Saldo Divergente + Quadrantes de Dinamismo
+    col_e1, col_e2 = st.columns(2)
+    with col_e1:
+        with st.container(border=True):
+            st.subheader("Saldo de Empregos: Maiores Altas e Quedas")
+            excluir_ssa = st.toggle("Ocultar Salvador para ver demais municípios", value=False)
+            if excluir_ssa:
+                df_sem_ssa = df_saldo_destaque[df_saldo_destaque["municipio"] != "Salvador"]
+                fig_saldo_sem_ssa = px.bar(
+                    df_sem_ssa, x="saldo_emp_formal_valor", y="municipio", color="direcao",
+                    orientation="h", text_auto=True,
+                    color_discrete_map={"Positivo": "#1A6B7C", "Negativo": "#C0392B"},
+                    labels={"saldo_emp_formal_valor": "Saldo de Empregos Formais", "municipio": "", "direcao": "Saldo"}
+                )
+                fig_saldo_sem_ssa.add_vline(x=0, line_color="#475569", line_width=1)
+                exibir_grafico(fig_saldo_sem_ssa, altura=460)
+            else:
+                exibir_grafico(fig_saldo_div, altura=460)
+
+    with col_e2:
+        with st.container(border=True):
+            st.subheader("Porte vs. Ritmo de Crescimento (%)")
+            exibir_grafico(fig_disp_emp, altura=460)
+
+    # Linha: Composição Setorial
+    with st.container(border=True):
+        st.subheader("Estrutura Setorial do Emprego Formal por Área de Influência (%)")
+        exibir_grafico(fig_setores, altura=340)
 
 
 
