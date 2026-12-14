@@ -601,9 +601,19 @@ fig_mapa_pop_trad_rel.update_layout(
 
 # ABA INDICADORES SOCIOECONÔMICOS =============================================
 
-# %% 7. MAPA DENSIDADE POPULACIONAL - OPÇÃO 2 (TETO TRUNCADO)
+# %% 7. MAPA DENSIDADE POPULACIONAL
 
-teto_escala = 500  # Ajuste este valor se quiser mais ou menos contraste
+valores = df_filtrado["densidade_demografica_hab_km"].dropna()
+quantis = np.quantile(valores, [0.0, 0.20, 0.40, 0.60, 0.80, 0.95, 1.0])
+
+# Garante valores estritamente crescentes caso haja empates e normaliza entre 0 e 1
+quantis_unicos = np.maximum.accumulate(quantis)
+posicoes = (quantis_unicos - quantis_unicos.min()) / (quantis_unicos.max() - quantis_unicos.min())
+posicoes = np.clip(posicoes, 0, 1)
+
+# 7 cores extraídas sequencialmente da paleta Plasma
+cores_plasma = ["#0d0887", "#5302a3", "#8b0aa5", "#b83289", "#db5c68", "#f48849", "#f0f921"]
+escala_quantis = list(zip(posicoes, cores_plasma))
 
 fig_mapa_dens_dem = px.choropleth_map(
     df_filtrado, 
@@ -611,8 +621,7 @@ fig_mapa_dens_dem = px.choropleth_map(
     locations="codigo_ibge",
     featureidkey="properties.id",
     color="densidade_demografica_hab_km",
-    range_color=[0, teto_escala],
-    color_continuous_scale="Plasma",
+    color_continuous_scale=escala_quantis,
     labels={
         "area_influencia": "Área de Influência",
         "densidade_demografica": "Densidade Demográfica",
@@ -648,11 +657,7 @@ fig_mapa_dens_dem = px.choropleth_map(
 
 fig_mapa_dens_dem.update_layout(
     margin={"r": 0, "t": 0, "l": 0, "b": 0},
-    coloraxis_colorbar=dict(
-        title="Densidade (hab./km²)",
-        tickvals=[0, 100, 200, 300, 400, 500],
-        ticktext=["0", "100", "200", "300", "400", "500+"]
-    )
+    coloraxis_colorbar=dict(title="Densidade (hab./km²)")
 )
 fig_mapa_dens_dem.update_traces(marker_line_width=0.5, marker_line_color="white")
 
