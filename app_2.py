@@ -200,6 +200,47 @@ fig = px.choropleth_map(
 fig.update_layout(margin={"r": 0, "t": 0, "l": 0, "b": 0})
 
 
+# %% 2.1 MAPA DOS TERRITÓRIOS DE IDENTIDADE
+
+fig_mapa_reg = px.choropleth_map(
+    df_filtrado, 
+    geojson=geojson_bahia,
+    locations="codigo_ibge",
+    featureidkey="properties.id",
+    color="territorio_identidade",
+    color_discrete_map=mapa_cores_territorio,
+    labels={"area_influencia": "Área de Influência",
+            "territorio_identidade": "Território de Identidade",
+           "populacao": "População",
+           "urbanizacao":"Urbanização",
+           "IDH_2010":"IDH",
+           "indice_gini": "ìndice de Gini",
+           "beneficiados_PBF": "Beneficiados PBF",
+           "PIB_per_capita": "PIB Per Capita"},
+    hover_name="municipio",
+    hover_data={
+        "Pescadores": False,
+        "area_influencia": True,
+        "codigo_ibge": False,
+        "comunidades_quilombolas": False,
+        "localidades_indigenas": False,
+        "territorio_identidade": True,
+        "populacao": True,
+        "urbanizacao": True,
+        "IDH_2010": True,
+        "indice_gini": True,
+        "beneficiados_PBF": True,
+        "PIB": True,
+        "PIB_per_capita": True
+    },
+    zoom=7,
+    center={"lat": -12.97, "lon": -38.50},
+    map_style="open-street-map",
+    opacity=0.7
+)
+fig_mapa_reg.update_layout(margin={"r": 0, "t": 0, "l": 0, "b": 0})
+
+
 
 # %% ABA COMUNIDADES TRADICIONAIS =============================================================
 
@@ -557,21 +598,19 @@ fig_mapa_pop_trad_rel.update_layout(
 )
 
 
-
-
 # ABA INDICADORES SOCIOECONÔMICOS =============================================
 
 # %% 7. MAPA INTERATIVO DOS TERRITÓRIOS DE IDENTIDADE
 
-fig_mapa_reg = px.choropleth_map(
+fig_mapa_dens_dem = px.choropleth_map(
     df_filtrado, 
     geojson=geojson_bahia,
     locations="codigo_ibge",
     featureidkey="properties.id",
-    color="territorio_identidade",
-    color_discrete_map=mapa_cores_territorio,
+    color="densidade_demografica_hab_km",
+    color_continuous_scale='Plasma',
     labels={"area_influencia": "Área de Influência",
-            "territorio_identidade": "Território de Identidade",
+            "densidade_demografica": "Densidade Demográfica",
            "populacao": "População",
            "urbanizacao":"Urbanização",
            "IDH_2010":"IDH",
@@ -582,6 +621,7 @@ fig_mapa_reg = px.choropleth_map(
     hover_data={
         "Pescadores": False,
         "area_influencia": True,
+        "densidade_demografica": True,
         "codigo_ibge": False,
         "comunidades_quilombolas": False,
         "localidades_indigenas": False,
@@ -654,7 +694,7 @@ fig_emp.update_layout(
 )
 
 
-# %% 11. MAPA INTERATIVO DA TX ANALFABETISMO 
+# %% 11. MAPA TX ANALFABETISMO 
 
 
 fig_mapa_edu = px.choropleth_map(
