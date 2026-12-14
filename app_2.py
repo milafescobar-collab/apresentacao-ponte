@@ -799,7 +799,9 @@ fig_emp = px.sunburst(
 fig_emp.update_layout(height=450, margin=dict(t=10, l=10, r=10, b=10))
 
 
-# %% 11. MAPA TX ANALFABETISMO
+# %% 11. EDUCAÇÃO 
+
+# 11.1 MAPA TX ANALFABETISMO
 fig_mapa_edu = px.choropleth_map(
     df_filtrado,
     geojson=geojson_bahia,
@@ -809,10 +811,16 @@ fig_mapa_edu = px.choropleth_map(
     color_continuous_scale='Plasma',
     labels={
         'territorio_identidade': 'Território de Identidade',
-        'analfabetismo_perc': 'Analfabetismo (%)'
+        'area_influencia': 'Área de Influência',
+        'analfabetismo': 'Analfabetismo (%)'
+        
     },
     hover_name="municipio",
-    hover_data={"area_influencia": True, "codigo_ibge": False},
+    hover_data={"area_influencia": True, 
+                "codigo_ibge": False,
+                "territorio_identidade": True,
+               "analfabetismo": True,
+               },
     zoom=7,
     center={"lat": -12.97, "lon": -38.50},
     map_style="open-street-map",
@@ -821,8 +829,36 @@ fig_mapa_edu = px.choropleth_map(
 fig_mapa_edu.update_layout(height=460, margin=dict(t=10, l=0, r=0, b=0))
 
 
-# %% 12. MAPA INTERATIVO DA TX PESSOAS QUE RECEBEM PBF
-fig_mapa_bpc = px.choropleth_map(
+# 11.2 MAPA IDEB ENSINO MÉDIO
+fig_mapa_ideb = px.choropleth_map(
+    df_filtrado,
+    geojson=geojson_bahia,
+    locations="codigo_ibge",
+    featureidkey="properties.id",
+    color="IDEB_ensino_medio",
+    color_continuous_scale='Plasma',
+    labels={
+        'territorio_identidade': 'Território de Identidade',
+        'area_influencia': 'Área de Influência',
+        'IDEB_ensino_medio': 'IDEB Ensino Médio'
+    },
+    hover_name="municipio",
+    hover_data={"area_influencia": True, 
+                "codigo_ibge": False,
+                "territorio_identidade": True,
+               "IDEB_ensino_medio": True,
+               },
+    zoom=7,
+    center={"lat": -12.97, "lon": -38.50},
+    map_style="open-street-map",
+    opacity=0.7
+)
+fig_mapa_ideb.update_layout(height=460, margin=dict(t=10, l=0, r=0, b=0))
+
+
+
+# %% 12. MAPA INTERATIVO DA TX PESSOAS NO PBF
+fig_mapa_pbf = px.choropleth_map(
     df_filtrado,
     geojson=geojson_bahia,
     locations="codigo_ibge",
@@ -840,7 +876,7 @@ fig_mapa_bpc = px.choropleth_map(
     map_style="open-street-map",
     opacity=0.7
 )
-fig_mapa_bpc.update_layout(height=460, margin=dict(t=10, l=0, r=0, b=0))
+fig_mapa_pbf.update_layout(height=460, margin=dict(t=10, l=0, r=0, b=0))
 
 
 # %% 13. EMPREENDIMENTOS ECONÔMICOS SOLIDÁRIOS
@@ -1046,7 +1082,11 @@ with aba_economia:
         with st.container(border=True):
             st.subheader("Produto Interno Bruto - PIB (2023)")
             exibir_grafico(fig_tm_PIB_ai)
-
+    
+    
+    st.write("")
+    
+    st.subheader("🛠️ Mundo do Trabalho")
     a1, a2 = st.columns(2)
     a1.metric(
         "Taxa de Informalidade Bahia (PNADC - 3º trim/2026)",
@@ -1061,6 +1101,10 @@ with aba_economia:
         delta_color="off"
     )
     st.write("")
+    
+    with st.container(border=True):
+            st.subheader("Beneficiários no Programa Bolsa Família (% da pop.)")
+            exibir_grafico(fig_mapa_pbf)
 
 
     with st.container(border=True):
@@ -1083,15 +1127,15 @@ with aba_educ:
 
     st.write("")
 
-    col_edu, col_pbf = st.columns(2)
+    col_edu, col_ideb = st.columns(2)
     with col_edu:
         with st.container(border=True):
             st.subheader("Taxa de Analfabetismo (%)")
             exibir_grafico(fig_mapa_edu)
-    with col_pbf:
+    with col_ideb:
         with st.container(border=True):
-            st.subheader("Beneficiados pelo PBF (%)")
-            exibir_grafico(fig_mapa_bpc)
+            st.subheader("IDEB Ensino Médio")
+            exibir_grafico(fig_mapa_ideb)
 
 
 # ==============================================================================
