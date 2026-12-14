@@ -22,22 +22,83 @@ import plotly.graph_objects as go
 # PÁGINA
 # =================================================================================
 
-st.set_page_config(page_title="Meu Dashboard", layout="wide")
-st.title("Relatório de Impacto nas Áreas de Influência")
-st.subheader("Sistema Rodoviário Ponte Salvador - Ilha de Itaparica")
+st.set_page_config(page_title="Meu Dashboard", 
+                   layout="wide")
+
 st.markdown(
     """
     <style>
-    [data-testid="stImage"] img {
-        height: 600px;
+    /* Paleta centralizada: altere apenas os códigos hexadecimais aqui */
+    :root {
+        --cor-fundo-pagina: #F5F7FA;
+        --cor-fundo-sidebar: #1B365D;
+        --cor-texto-sidebar: #FFFFFF;
+        --cor-tag-filtro: #2E86AB;
+        --cor-destaque: #1B365D;
+        --cor-card: #FFFFFF;
+    }
+
+    /* Fundo da página principal */
+    .stApp {
+        background-color: var(--cor-fundo-pagina);
+    }
+
+    /* Barra lateral (Sidebar) */
+    [data-testid="stSidebar"] {
+        background-color: var(--cor-fundo-sidebar);
+    }
+    [data-testid="stSidebar"] h1,
+    [data-testid="stSidebar"] h2,
+    [data-testid="stSidebar"] h3,
+    [data-testid="stSidebar"] label,
+    [data-testid="stSidebar"] p {
+        color: var(--cor-texto-sidebar) !important;
+    }
+
+    /* Etiquetas (tags) selecionadas dentro do st.multiselect */
+    span[data-baseweb="tag"] {
+        background-color: var(--cor-tag-filtro) !important;
+        color: #FFFFFF !important;
+        border-radius: 6px;
+    }
+
+    /* Estilo dos containers com borda (efeito card branco) */
+    [data-testid="stVerticalBlockBorderWrapper"] {
+        background-color: var(--cor-card);
+        border-radius: 10px;
+        padding: 12px;
+        box-shadow: 0 1px 3px rgba(0, 0, 0, 0.06);
+    }
+
+    /* Abas mais legíveis */
+    button[data-baseweb="tab"] {
+        font-weight: 600;
+        color: #4A5568;
+    }
+    button[data-baseweb="tab"][aria-selected="true"] {
+        color: var(--cor-destaque) !important;
+    }
+
+    /* Aplica altura fixa SOMENTE na imagem dentro da classe .capa-container */
+    .capa-container img {
+        height: 420px;
+        width: 100%;
         object-fit: cover;
+        border-radius: 10px;
     }
     </style>
     """,
     unsafe_allow_html=True
 )
+
+st.title("Relatório de Impacto nas Áreas de Influência")
+st.subheader("Sistema Rodoviário Ponte Salvador - Ilha de Itaparica")
+
+# Imagem da capa
+st.markdown('<div class="capa-container">', unsafe_allow_html=True)
 st.image("dados/imagem_capa.jpg", width="stretch")
-st.write("---")
+st.markdown('</div>', unsafe_allow_html=True)
+st.divider()
 
 
 # %% ==============================================================================
@@ -879,7 +940,7 @@ fig_mapa_empsol.update_layout(
 # =============================================================================
 
 aba_vs,aba_com_trad, aba_economia, aba_educ, aba_ecosol, aba_ref = st.tabs(["🗺️ Visão Geral",
-                                                                           "Comunidades Tradicionais",
+                                                                           "🌳Comunidades Tradicionais",
                                                                            "📈 Indicadores Econômicos",
                                                                            "🎓 Educação e Qualificação Profissional",
                                                                            "👩‍🔧Empreendimentos Econômicos Solidários",
@@ -915,7 +976,7 @@ with aba_vs:
     with col_info:
         st.subheader("🚛 Integração Logística")
         st.image("dados/integracao_logistica.jpg")
-        
+    st.write("---")
 
     st.subheader("🌉 Conexões")
     st.markdown("#### Extensão total do Empreendimento")
