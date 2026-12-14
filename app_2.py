@@ -890,10 +890,7 @@ aba_vs,aba_com_trad, aba_economia, aba_educ, aba_ecosol, aba_ref = st.tabs(["�
 # ABA 1: VISÃO GERAL
 # ==============================================================================
 with aba_vs:
-    st.subheader("🗓️ Cronograma do Empreendimento")
-    st.image("dados/cronograma.jpg")
-    st.write("---")
-    
+   
     st.subheader(" 🌍 Distribuição das Áreas de Influência")
     st.markdown("#### Recorte Geográfico")
     st.markdown(
@@ -908,6 +905,16 @@ with aba_vs:
     qtd_municipios_filtrados = df_filtrado['municipio'].nunique()
     st.markdown(f"**{qtd_municipios_filtrados} Cidades selecionadas no filtro atual**")
     st.plotly_chart(fig_mapa_reg, use_container_width=True)
+    st.write("---")
+
+    st.subheader("🗓️ Cronograma do Empreendimento")
+    st.image("dados/cronograma.jpg")
+
+    st.subheader(" 🚛 Integração logística")
+    st.image("dados/integracao_logistica.jpg")
+
+
+    
 
 
 # ==============================================================================
