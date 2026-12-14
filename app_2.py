@@ -1043,6 +1043,7 @@ with aba_economia:
             st.subheader("Produto Interno Bruto - PIB (2023)")
             exibir_grafico(fig_tm_PIB_ai)
 
+    a1, a2 = st.columns(2)
     a1.metric(
         "Taxa de Informalidade Bahia (PNADC - 3º trim/2026)",
         "51,2%",
