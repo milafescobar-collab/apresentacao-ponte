@@ -283,15 +283,10 @@ df_cadsol = df_cadsol.rename(columns={
     "Selecione o ramo de atuação do empreendimento": "ramo_atuacao"
 })
 
-df_cadsol["codigo_ibge"] = df_cadsol["codigo_ibge"].astype(str)
+df_cadsol["codigo_ibge"] = df_cadsol["codigo_ibge"].astype(str).str.strip()
 df_cadsol["ramo_atuacao"] = df_cadsol["ramo_atuacao"].fillna("Não informado")
 for c in ["mulheres", "homens", "outros_generos", "total_socios"]:
     df_cadsol[c] = df_cadsol[c].fillna(0).astype(int)
-
-# Sincroniza com os municípios ativos nos filtros da barra lateral
-cadsol_filtrado = df_cadsol[df_cadsol["codigo_ibge"].isin(df_filtrado["codigo_ibge"])].copy()
-
-
 
 
 # %% ==============================================================================
