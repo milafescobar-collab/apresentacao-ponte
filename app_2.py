@@ -1043,10 +1043,20 @@ with aba_economia:
             st.subheader("Produto Interno Bruto - PIB (2023)")
             exibir_grafico(fig_tm_PIB_ai)
 
-    a1, a2 = st.columna(2)
-    a1.metric("Taxa de Informalidade Bahia (PNADC - 3° sem/2026)", "51,2% (3° maior taxa, BR: 37,5%)")
-    a2.metric("Taxa de Subutilização da Força de Trabalho Bahia (PNADC - 3° sem/2026)", "23,6% (2° maior taxa, BR: 13%)")
+    a1.metric(
+        "Taxa de Informalidade Bahia (PNADC - 3º trim/2026)",
+        "51,2%",
+        delta="3ª maior taxa | BR: 37,5%",
+        delta_color="off"
+    )
+    a2.metric(
+        "Taxa de Subutilização da Força de Trabalho Bahia (PNADC - 3º trim/2026)",
+        "23,6%",
+        delta="2ª maior taxa | BR: 13%",
+        delta_color="off"
+    )
     st.write("")
+
 
     with st.container(border=True):
         st.subheader("Estoque de Empregos Formais - RAIS 2025")
