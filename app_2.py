@@ -983,7 +983,55 @@ fig_mapa_empsol.update_layout(
     margin={"r": 0, "t": 45, "l": 0, "b": 0}
 )
 
-# 13.2 EMP.SOL.
+# 13.2 DF CADSOL
+
+# Sincroniza com os municípios ativos nos filtros da barra lateral
+cadsol_filtrado = df_cadsol[df_cadsol["codigo_ibge"].isin(df_filtrado["codigo_ibge"])].copy()
+
+# GRÁFICO A: FORMA DE ORGANIZAÇÃO x STATUS
+df_org = cadsol_filtrado.groupby(["forma_organizacao", "status_processo"], as_index=False).size()
+fig_org = px.bar(
+    df_org,
+    x="size",
+    y="forma_organizacao",
+    color="status_processo",
+    orientation="h",
+    text_auto=True,
+    color_discrete_map={"Aprovado": "#1A6B7C", "Em processo de aprovação": "#94A3B8"},
+    labels={"size": "Qtd. de Empreendimentos", "forma_organizacao": "", "status_processo": ""}
+)
+fig_org.update_layout(yaxis={"categoryorder": "total ascending"}, height=380)
+
+# %% GRÁFICO B: GÊNERO POR RAMO DE ATUAÇÃO
+df_gen_ramo = cadsol_filtrado.groupby("ramo_atuacao", as_index=False)[["mulheres", "homens", "outros_generos"]].sum()
+df_gen_ramo["soma_g"] = df_gen_ramo[["mulheres", "homens", "outros_generos"]].sum(axis=1)
+df_gen_ramo = df_gen_ramo[df_gen_ramo["soma_g"] > 0]
+
+for col in ["mulheres", "homens", "outros_generos"]:
+    df_gen_ramo[col] = (df_gen_ramo[col] / df_gen_ramo["soma_g"]) * 100
+
+df_gen_long = df_gen_ramo.melt(
+    id_vars="ramo_atuacao",
+    value_vars=["mulheres", "homens", "outros_generos"],
+    var_name="Gênero",
+    value_name="Percentual"
+)
+df_gen_long["Gênero"] = df_gen_long["Gênero"].replace({
+    "mulheres": "Mulheres",
+    "homens": "Homens",
+    "outros_generos": "Outros gêneros"
+})
+
+fig_gen_ramo = px.bar(
+    df_gen_long,
+    x="Percentual",
+    y="ramo_atuacao",
+    color="Gênero",
+    orientation="h",
+    color_discrete_map={"Mulheres": "#1A6B7C", "Homens": "#1B365D", "Outros gêneros": "#F59E0B"},
+    labels={"Percentual": "Participação (%)", "ramo_atuacao": ""}
+)
+fig_gen_ramo.update_layout(barmode="stack", xaxis_range=[0, 100], height=420)
 
 
 # %% ==========================================================================
