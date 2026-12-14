@@ -85,7 +85,7 @@ df = pd.merge(
     how='left'
 )
 
-# Remove nulos, converte para inteiro e depois para texto de forma segura
+# Remover nulos, converter para inteiro e depois para texto:
 df['Pescadores'] = df['Pescadores'].fillna(0).astype(int)
 df['comunidades_quilombolas'] = df['comunidades_quilombolas'].fillna(0).astype(int)
 #df['texto_mapa'] = df['municipio'] + '<br>' + df['total'].astype(str)
@@ -95,6 +95,7 @@ df['indigenas_perc'] = df['indigenas_perc'].str.replace(',', '.').astype(float)
 df['analfabetismo_perc'] = df['analfabetismo_perc'].str.replace(',', '.').astype(float)
 df['IDH_2010_valor'] = df['IDH_2010_valor'].str.replace(',', '.').astype(float)
 df['beneficiados_PBF_perc'] = df['beneficiados_PBF_perc'].str.replace(',', '.').astype(float)
+df['densidade_demografica_hab_km'] = df['densidade_demografica_hab_km'].str.replace(',', '.').astype(float)
 df['PIB_per_capita_valor'] = df['PIB_per_capita_valor'].str.replace(',', '.').astype(float)
 df['VAB_com_serv_2021'] = df['VAB_com_serv_2021'].str.replace(',', '.').astype(float)
 df['VAB_agro_2021'] = df['VAB_agro_2021'].str.replace(',', '.').astype(float)
