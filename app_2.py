@@ -639,7 +639,7 @@ fig_mapa_dens_dem = px.choropleth_map(
     map_style="open-street-map",
     opacity=0.7
 )
-fig_mapa_reg.update_layout(margin={"r": 0, "t": 0, "l": 0, "b": 0})
+fig_mapa_dens_dem.update_layout(margin={"r": 0, "t": 0, "l": 0, "b": 0})
 
 
 # %% 8. TREEMAP com PIB 
@@ -932,7 +932,10 @@ with aba_com_trad:
 # CONTEÚDO DA ABA 2: INDICADORES ECONÔMICOS
 # ==============================================================================
 with aba_economia:
-  
+
+    st.subheader("Densidade Demográfica (hab./km²)")
+    st.plotly_chart(fig_mapa_dens_dem, use_container_width=True)
+    
     st.subheader("População (2025)")
     st.plotly_chart(fig_pop, use_container_width=True)
 
