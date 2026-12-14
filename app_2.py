@@ -1060,7 +1060,12 @@ fig_mapa_ideb = px.choropleth_map(
 )
 fig_mapa_ideb.update_layout(height=460, margin=dict(t=10, l=0, r=0, b=0))
 
+# 12.3 PROGRAMA MANOEL QUERINO
 
+# Quantidade de cursos por município 
+df["qtd_cursos_pmq"] = df["cursos"].fillna("").apply(
+    lambda x: len([c.strip() for c in str(x).split("\n") if c.strip()])
+)
 
 
 # %% 13. MAPA INTERATIVO DA TX PESSOAS NO PBF
