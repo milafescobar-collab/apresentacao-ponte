@@ -1269,6 +1269,13 @@ with aba_economia:
         exibir_grafico(fig_emp)
 
 
+    with st.container(border=True):
+        st.subheader("Valor Agregado Bruto (2021)")
+        exibir_grafico(fig_vab)
+
+
+
+
 # ==============================================================================
 # ABA 4: EDUCAÇÃO E QUALIFICAÇÃO PROFISSIONAL
 # ==============================================================================
