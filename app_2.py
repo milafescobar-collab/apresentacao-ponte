@@ -1233,7 +1233,63 @@ with aba_ecosol:
     with st.container(border=True):
         st.subheader("Distribuição de Empreendimentos Econômicos Solidários")
         exibir_grafico(fig_mapa_empsol)
+    st.write("")
 
+    
+    total_ees = len(cadsol_filtrado)
+    aprovados = (cadsol_filtrado["status_processo"] == "Aprovado").sum()
+    total_socios = cadsol_filtrado["total_socios"].sum()
+    soma_gen = cadsol_filtrado[["mulheres", "homens", "outros_generos"]].sum().sum()
+    perc_mulheres = (cadsol_filtrado["mulheres"].sum() / soma_gen * 100) if soma_gen > 0 else 0
+
+    m1, m2, m3, m4 = st.columns(4)
+    m1.metric("Empreendimentos (EES)", f"{total_ees}")
+    m2.metric("Aprovados", f"{aprovados}", f"{aprovados/total_ees*100:.0f}% do total" if total_ees else "0%", delta_color="off")
+    m3.metric("Total de Sócios(as)", f"{total_socios:,.0f}".replace(",", "."))
+    m4.metric("Participação Feminina", f"{perc_mulheres:.1f}%".replace(".", ","))
+
+    st.write("")
+
+    c1, c2 = st.columns([1.2, 1])
+    with c1:
+        with st.container(border=True):
+            st.subheader("Distribuição Geográfica")
+            exibir_grafico(fig_mapa_empsol, altura=420)
+    with c2:
+        with st.container(border=True):
+            st.subheader("Forma de Organização e Status")
+            exibir_grafico(fig_org, altura=420)
+
+    c3, c4 = st.columns(2)
+    with c3:
+        with st.container(border=True):
+            st.subheader("Ramo de Atuação")
+            metrica = st.radio(
+                "Visualizar por:",
+                ["Qtd. de Empreendimentos", "Total de Sócios(as)"],
+                horizontal=True
+            )
+            if metrica == "Qtd. de Empreendimentos":
+                df_ramo = cadsol_filtrado.groupby("ramo_atuacao", as_index=False).size().rename(columns={"size": "Valor"})
+            else:
+                df_ramo = cadsol_filtrado.groupby("ramo_atuacao", as_index=False)["total_socios"].sum().rename(columns={"total_socios": "Valor"})
+
+            fig_ramo = px.bar(
+                df_ramo.sort_values("Valor"),
+                x="Valor",
+                y="ramo_atuacao",
+                orientation="h",
+                text_auto=True,
+                color_discrete_sequence=["#1B365D"],
+                labels={"Valor": metrica, "ramo_atuacao": ""}
+            )
+            exibir_grafico(fig_ramo, altura=370, mostrar_legenda=False)
+
+    with c4:
+        with st.container(border=True):
+            st.subheader("Composição de Gênero por Ramo (%)")
+            exibir_grafico(fig_gen_ramo, altura=420)
+            st.caption("Nota: percentuais calculados sobre os participantes com gênero declarado no CADSOL.")
 
 # ==============================================================================
 # ABA 6: NOTAS ESTATÍSTICAS E REFERÊNCIAS
