@@ -56,7 +56,7 @@ cod_municipios = pd.read_csv("dados/municipios.csv",
                      encoding="latin-1",
                      sep = ";")
 
-## Filtrar apenas o estado da Bahia (Código IBGE do estado da Bahia é 29)
+## Filtrar apenas o estado da Bahia (Código IBGE = 29)
 df_bahia = cod_municipios[cod_municipios['codigo_uf'] == 29].copy()
 
 
@@ -67,7 +67,7 @@ with open("dados/geojs-29-mun.json", "r", encoding="utf-8") as f:
 # AJUSTES DF
 # =================================================================================
 
-## organizando df tabela
+## organizando tabela
 tabela = tabela.dropna(subset = ["area_influencia"])
 tabela["INDUSTRIAL"] = tabela["INDUSTRIAL"].fillna(0)
 
@@ -886,12 +886,14 @@ aba_vs,aba_com_trad, aba_economia, aba_educ, aba_ecosol, aba_ref = st.tabs(["�
                                                                            "📜 Notas estatísticas e Referências"])
 
 
-
-
 # ==============================================================================
 # ABA 1: VISÃO GERAL
 # ==============================================================================
 with aba_vs:
+    st.subheader("🗓️ Cronograma do Empreendimento")
+    st.image("dados/cronograma.jpg")
+    st.write("---")
+    
     st.subheader(" 🌍 Distribuição das Áreas de Influência")
     st.markdown("#### Recorte Geográfico")
     st.markdown(
