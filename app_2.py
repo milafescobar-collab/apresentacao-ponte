@@ -906,15 +906,26 @@ with aba_vs:
     st.markdown(f"**{qtd_municipios_filtrados} Cidades selecionadas no filtro atual**")
     st.plotly_chart(fig_mapa_reg, use_container_width=True)
     st.write("---")
-
-    st.subheader("🗓️ Cronograma do Empreendimento")
-    st.image("dados/cronograma.jpg")
-
-    st.subheader(" 🚛 Integração logística")
-    st.image("dados/integracao_logistica.jpg")
-
-
     
+
+    col_crono, col_info = st.columns(2)
+    with col_crono:
+        st.subheader("🗓️ Cronograma do Empreendimento")
+        st.image("dados/cronograma.jpg")
+    with col_info:
+        st.markdown("🚛 Integração Logística")
+        st.image("dados/integracao_logistica.jpg")
+        
+
+    st.subheader("🌉 Conexões")
+    st.markdown("### Conexão Ponte")
+    st.image("dados/conexao_ponte.jpg")
+
+    st.markdown("### Conexão Ponte - Salvador")
+    st.image("dados/conexao_ponte_ssa.jpg")
+
+    st.markdown("### Conexão Ponte - Ilha de Itaparica")
+    st.image("dados/conexao_ponte_itaparica.jpg")
 
 
 # ==============================================================================
