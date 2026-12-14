@@ -153,7 +153,7 @@ pio.templates["tema_dashboard"] = go.layout.Template(
         plot_bgcolor="rgba(0,0,0,0)",
         font=dict(
             family="Inter, Segoe UI, Roboto, sans-serif",
-            size=13,
+            size=12,
             color="#1C2833"
         ),
         title=dict(
@@ -170,25 +170,29 @@ pio.templates["tema_dashboard"] = go.layout.Template(
             x=0,
             title_text="",
             bgcolor="rgba(0,0,0,0)",
-            font=dict(size=12, color="#334155")
+            font=dict(size=11, color="#334155")
         ),
         xaxis=dict(
             showgrid=True,
             gridcolor="#E2E8F0",
             zeroline=False,
-            linecolor="#CBD5E1"
+            linecolor="#CBD5E1",
+            automargin=True,
+            title_standoff=14
         ),
         yaxis=dict(
             showgrid=False,
             zeroline=False,
-            linecolor="#CBD5E1"
+            linecolor="#CBD5E1",
+            automargin=True,
+            title_standoff=14
         ),
         hoverlabel=dict(
             bgcolor="#FFFFFF",
             bordercolor="#CBD5E1",
             font=dict(family="Inter, Segoe UI, sans-serif", size=12, color="#1C2833")
         ),
-        margin=dict(l=10, r=10, t=45, b=10)
+        margin=dict(l=20, r=20, t=55, b=45, autoexpand=True)
     )
 )
 
@@ -196,10 +200,14 @@ pio.templates.default = "tema_dashboard"
 
 
 def exibir_grafico(figura, altura=None, mostrar_legenda=None):
+    layout_extra = dict(margin=dict(autoexpand=True))
     if altura is not None:
-        figura.update_layout(height=altura)
+        layout_extra["height"] = altura
     if mostrar_legenda is not None:
-        figura.update_layout(showlegend=mostrar_legenda)
+        layout_extra["showlegend"] = mostrar_legenda
+    figura.update_layout(**layout_extra)
+    figura.update_xaxes(automargin=True)
+    figura.update_yaxes(automargin=True)
     st.plotly_chart(figura, use_container_width=True, theme=None)
 
 
@@ -231,9 +239,7 @@ with open("dados/geojs-29-mun.json", "r", encoding="utf-8") as f:
     geojson_bahia = json.load(f)
 
 
-# %% ==============================================================================
 # AJUSTES DF
-# =================================================================================
 
 tabela = tabela.dropna(subset=["area_influencia"])
 tabela["INDUSTRIAL"] = tabela["INDUSTRIAL"].fillna(0)
@@ -263,6 +269,31 @@ colunas_decimais = [
 ]
 for col in colunas_decimais:
     df[col] = df[col].astype(str).str.replace(',', '.').astype(float)
+
+# %% CARREGAMENTO E LIMPEZA DOS DADOS DO CADSOL
+
+df_cadsol = pd.read_csv(
+    "dados/cadsol.csv",
+    encoding="latin-1",
+    sep=";"
+)
+
+df_cadsol = df_cadsol.rename(columns={
+    "Cod_ibge": "codigo_ibge",
+    "Município": "municipio",
+    "Status do Processo": "status_processo",
+    "Quantas se identificam como mulheres?": "mulheres",
+    "Quantos se identificam como homens?": "homens",
+    "Quantos se identificam com outros gêneros?": "outros_generos",
+    "Quantidade de participantes (sócios(as) Total)": "total_socios",
+    "Forma de Organização": "forma_organizacao",
+    "Selecione o ramo de atuação do empreendimento": "ramo_atuacao"
+})
+
+df_cadsol["codigo_ibge"] = df_cadsol["codigo_ibge"].astype(str).str.strip()
+df_cadsol["ramo_atuacao"] = df_cadsol["ramo_atuacao"].fillna("Não informado")
+for c in ["mulheres", "homens", "outros_generos", "total_socios"]:
+    df_cadsol[c] = df_cadsol[c].fillna(0).astype(int)
 
 
 # %% ==============================================================================
@@ -361,7 +392,7 @@ fig = px.choropleth_map(
     map_style="open-street-map",
     opacity=0.7
 )
-fig.update_layout(margin={"r": 0, "t": 35, "l": 0, "b": 0}, height=460)
+fig.update_layout(margin={"r": 0, "t": 35, "l": 0, "b": 0}, height=460, legend_title_text="")
 
 
 # %% 2.1 MAPA DOS TERRITÓRIOS DE IDENTIDADE
@@ -403,7 +434,7 @@ fig_mapa_reg = px.choropleth_map(
     map_style="open-street-map",
     opacity=0.7
 )
-fig_mapa_reg.update_layout(margin={"r": 0, "t": 35, "l": 0, "b": 0}, height=460)
+fig_mapa_reg.update_layout(margin={"r": 0, "t": 35, "l": 0, "b": 0}, height=460, legend_title_text="")
 
 
 # %% ABA COMUNIDADES TRADICIONAIS =============================================
@@ -420,13 +451,14 @@ fig_pescadores = px.bar(
     orientation='h',
     color='area_influencia',
     color_discrete_map=mapa_de_cores,
-    labels={'area_influencia': 'Área de influência'},
+    labels={'area_influencia': ''},
     barmode='group',
     text_auto=True,
     opacity=0.85
 )
+fig_pescadores.update_traces(cliponaxis=False)
 fig_pescadores.update_layout(
-    margin={"r": 10, "t": 40, "l": 10, "b": 10},
+    margin={"r": 30, "t": 45, "l": 20, "b": 45, "autoexpand": True},
     height=420,
     bargap=0.25,
     showlegend=False
@@ -461,15 +493,16 @@ fig_quilombos = px.bar(
     color='area_influencia',
     color_discrete_map=mapa_de_cores,
     labels={
-        'area_influencia': 'Área de influência',
+        'area_influencia': '',
         'comunidades_quilombolas': 'Total de Comunidades Quilombolas'
     },
     barmode='group',
     text_auto=True,
     opacity=0.85
 )
+fig_quilombos.update_traces(cliponaxis=False)
 fig_quilombos.update_layout(
-    margin={"r": 10, "t": 40, "l": 10, "b": 10},
+    margin={"r": 30, "t": 45, "l": 20, "b": 45, "autoexpand": True},
     height=420,
     bargap=0.25,
     showlegend=False
@@ -503,15 +536,16 @@ fig_ciganos = px.bar(
     color='area_influencia',
     color_discrete_map=mapa_de_cores,
     labels={
-        'area_influencia': 'Área de influência',
+        'area_influencia': '',
         'familias_ciganas_MIR': 'Famílias Ciganas'
     },
     barmode='group',
     text_auto=True,
     opacity=0.85
 )
+fig_ciganos.update_traces(cliponaxis=False)
 fig_ciganos.update_layout(
-    margin={"r": 10, "t": 40, "l": 10, "b": 10},
+    margin={"r": 30, "t": 45, "l": 20, "b": 45, "autoexpand": True},
     height=420,
     bargap=0.25,
     showlegend=False
@@ -775,81 +809,16 @@ fig_pop = px.treemap(
 fig_pop.update_layout(height=450, margin=dict(t=45, l=10, r=10, b=10))
 
 
-# %% 10. GRÁFICO SUNBURST ESTOQUE EMPREGOS FORMAIS
-fig_emp = px.sunburst(
-    df_filtrado,
-    path=['area_influencia', 'municipio'],
-    values='estoque_emprego_formal_valor',
-    color='area_influencia',
-    color_discrete_map=mapa_de_cores,
-    hover_data={
-        'area_influencia': False,
-        'estoque_emprego_formal': True,
-        'saldo_emp_formal': True,
-        'estoque_servicos': True,
-        'estoque_comercio': True,
-        'estoque_industria_2025': True,
-        'estoque_agro': True,
-        'estoque_const.civil': True
-    }
-)
-fig_emp.update_layout(height=450, margin=dict(t=10, l=10, r=10, b=10))
-
-
-# %% 11. MAPA TX ANALFABETISMO
-fig_mapa_edu = px.choropleth_map(
-    df_filtrado,
-    geojson=geojson_bahia,
-    locations="codigo_ibge",
-    featureidkey="properties.id",
-    color="analfabetismo_perc",
-    color_continuous_scale='Plasma',
-    labels={
-        'territorio_identidade': 'Território de Identidade',
-        'analfabetismo_perc': 'Analfabetismo (%)'
-    },
-    hover_name="municipio",
-    hover_data={"area_influencia": True, "codigo_ibge": False},
-    zoom=7,
-    center={"lat": -12.97, "lon": -38.50},
-    map_style="open-street-map",
-    opacity=0.7
-)
-fig_mapa_edu.update_layout(height=460, margin=dict(t=10, l=0, r=0, b=0))
-
-
-# %% 12. MAPA INTERATIVO DA TX PESSOAS QUE RECEBEM PBF
-fig_mapa_bpc = px.choropleth_map(
-    df_filtrado,
-    geojson=geojson_bahia,
-    locations="codigo_ibge",
-    featureidkey="properties.id",
-    color="beneficiados_PBF_perc",
-    color_continuous_scale='Plasma',
-    labels={
-        'territorio_identidade': 'Território de Identidade',
-        'beneficiados_PBF_perc': 'Beneficiados PBF (%)'
-    },
-    hover_name="municipio",
-    hover_data={"area_influencia": True, "codigo_ibge": False},
-    zoom=7,
-    center={"lat": -12.97, "lon": -38.50},
-    map_style="open-street-map",
-    opacity=0.7
-)
-fig_mapa_bpc.update_layout(height=460, margin=dict(t=10, l=0, r=0, b=0))
-
-
-# %% 13. EMPREENDIMENTOS ECONÔMICOS SOLIDÁRIOS
-variaveis_empsol = [
-    {"coluna": "empsol_total", "label": "Total", "escala": "Plasma"},
-    {"coluna": "empsol_aprovado", "label": "Aprovados", "escala": "Plasma"},
-    {"coluna": "empsol_processo_aprovacao", "label": "Processo de Aprovação", "escala": "Plasma"}
+# %% 10. VAB
+var_vab = [
+    {"coluna": "VAB_com_serv_2021", "label": "VAB Comércio e Serviços", "escala": "Plasma"},
+    {"coluna": "VAB_agro_2021", "label": "VAB Agropecuária", "escala": "Plasma"},
+    {"coluna": "VAB_ind_2021", "label": "VAB Indústria", "escala": "Plasma"}
 ]
 
-fig_mapa_empsol = go.Figure()
+fig_vab = go.Figure()
 
-for idx, var in enumerate(variaveis_empsol):
+for idx, var in enumerate(var_vab):
     col = var["coluna"]
     visivel = (idx == 0)
     hover_texto = [
@@ -865,7 +834,7 @@ for idx, var in enumerate(variaveis_empsol):
         )
     ]
 
-    fig_mapa_empsol.add_trace(
+    fig_vab.add_trace(
         go.Choroplethmap(
             geojson=geojson_bahia,
             locations=df_filtrado["codigo_ibge"],
@@ -883,25 +852,25 @@ for idx, var in enumerate(variaveis_empsol):
         )
     )
 
-botoes_empsol = [
+botoes_vab = [
     dict(
         method="update",
         label=var["label"],
         args=[
-            {"visible": [j == i for j in range(len(variaveis_empsol))]},
+            {"visible": [j == i for j in range(len(var_vab))]},
             {"title.text": f"Distribuição: {var['label']}"}
         ]
     )
-    for i, var in enumerate(variaveis_empsol)
+    for i, var in enumerate(var_vab)
 ]
 
-fig_mapa_empsol.update_layout(
-    title=dict(text=f"Distribuição: {variaveis_empsol[0]['label']}", x=0.02, y=0.97),
-    height=500,
+fig_vab.update_layout(
+    title=dict(text=f"Distribuição: {var_vab[0]['label']}", x=0.02, y=0.97),
+    height=460,
     map=dict(style="open-street-map", center={"lat": -12.97, "lon": -38.50}, zoom=6),
     updatemenus=[
         dict(
-            buttons=botoes_empsol,
+            buttons=botoes_vab,
             direction="down",
             showactive=True,
             x=0.02,
@@ -917,231 +886,35 @@ fig_mapa_empsol.update_layout(
 )
 
 
-# %% ==========================================================================
-# ABAS
-# =============================================================================
+# %% 11. EMPREGO FORMAL: ESTOQUE, SALDO E SETORES
+df_emp = df_filtrado.copy()
+df_emp["taxa_cresc_emp"] = np.where(
+    df_emp["estoque_emprego_formal_valor"] > 0,
+    (df_emp["saldo_emp_formal_valor"] / df_emp["estoque_emprego_formal_valor"]) * 100,
+    0
+)
 
-aba_vs, aba_com_trad, aba_economia, aba_educ, aba_ecosol, aba_ref = st.tabs([
-    "🗺️ Visão Geral",
-    "🌳 Comunidades Tradicionais",
-    "📈 Indicadores Econômicos",
-    "🎓 Educação e Qualificação",
-    "👩‍🔧 Economia Solidária",
-    "📜 Notas e Referências"
-])
-
-
-# ==============================================================================
-# ABA 1: VISÃO GERAL
-# ==============================================================================
-with aba_vs:
-    qtd_municipios_filtrados = df_filtrado['municipio'].nunique()
-
-    k1, k2, k3, k4 = st.columns(4)
-    k1.metric("Municípios no Filtro", f"{qtd_municipios_filtrados}")
-    k2.metric("População Total", f"{total_pop_filtrada:,.0f}".replace(",", "."))
-    k3.metric("Pescadores", f"{total_pescadores_filtrado:,.0f}".replace(",", "."))
-    k4.metric("Comunidades Quilombolas", f"{total_quilombos_filtrado:,.0f}".replace(",", "."))
-
-    st.write("")
-
-    col_mapa1, col_mapa2 = st.columns(2)
-    with col_mapa1:
-        with st.container(border=True):
-            st.subheader("🌍 Áreas de Influência (RIMA)")
-            st.caption("Municípios do Estado da Bahia impactados pelo empreendimento segundo o RIMA.")
-            exibir_grafico(fig)
-
-    with col_mapa2:
-        with st.container(border=True):
-            st.subheader("📍 Territórios de Identidade")
-            st.caption(f"Recorte atual: {qtd_municipios_filtrados} municípios selecionados no filtro.")
-            exibir_grafico(fig_mapa_reg)
-
-    st.divider()
-
-    col_crono, col_info = st.columns(2)
-    with col_crono:
-        with st.container(border=True):
-            st.subheader("🗓️ Cronograma do Empreendimento")
-            st.image("dados/cronograma.jpg", width="stretch")
-    with col_info:
-        with st.container(border=True):
-            st.subheader("🚛 Integração Logística")
-            st.image("dados/integracao_logistica.jpg", width="stretch")
-
-    st.divider()
-
-    with st.container(border=True):
-        st.subheader("🌉 Conexões do Empreendimento")
-        st.markdown("**Extensão total do Empreendimento**")
-        st.image("dados/conexao_ponte.jpg", width="stretch")
-
-        col_ssa, col_itap = st.columns(2)
-        with col_ssa:
-            st.markdown("**Acessos que ligam à ponte em Salvador**")
-            st.image("dados/conexao_ponte_ssa.jpg", width="stretch")
-        with col_itap:
-            st.markdown("**Acessos que ligam à ponte na Ilha de Itaparica**")
-            st.image("dados/conexao_ponte_itaparica.jpg", width="stretch")
-
-
-# ==============================================================================
-# ABA 2: COMUNIDADES TRADICIONAIS
-# ==============================================================================
-with aba_com_trad:
-    with st.container(border=True):
-        st.subheader("🚣 Pescadores")
-        col_pesc_1, col_pesc_2 = st.columns([1.1, 1])
-        with col_pesc_1:
-            exibir_grafico(fig_pescadores)
-        with col_pesc_2:
-            exibir_grafico(fig_pesc_mun)
-
-    with st.container(border=True):
-        st.subheader("🏘️ Comunidades Quilombolas")
-        col_quil_1, col_quil_2 = st.columns([1.1, 1])
-        with col_quil_1:
-            exibir_grafico(fig_quilombos)
-        with col_quil_2:
-            exibir_grafico(fig_quilombolas_mun)
-
-    with st.container(border=True):
-        st.subheader("☸️ Famílias Ciganas")
-        col_cig_1, col_cig_2 = st.columns([1.1, 1])
-        with col_cig_1:
-            exibir_grafico(fig_ciganos)
-        with col_cig_2:
-            exibir_grafico(fig_ciganos_mun)
-
-    with st.container(border=True):
-        st.subheader("🗺️ Distribuição Regional das Populações Tradicionais")
-        col_mapa_abs, col_mapa_rel = st.columns(2)
-        with col_mapa_abs:
-            st.markdown("**População Total da Comunidade**")
-            exibir_grafico(fig_mapa_pop_trad)
-        with col_mapa_rel:
-            st.markdown("**Proporção da População do Município (%)**")
-            exibir_grafico(fig_mapa_pop_trad_rel)
-
-
-# ==============================================================================
-# ABA 3: INDICADORES ECONÔMICOS (Grade 2x2)
-# ==============================================================================
-with aba_economia:
-    linha1_col1, linha1_col2 = st.columns(2)
-    with linha1_col1:
-        with st.container(border=True):
-            st.subheader("Densidade Demográfica (hab./km²)")
-            exibir_grafico(fig_mapa_dens_dem)
-    with linha1_col2:
-        with st.container(border=True):
-            st.subheader("População (2025)")
-            exibir_grafico(fig_pop)
-
-    linha2_col1, linha2_col2 = st.columns(2)
-    with linha2_col1:
-        with st.container(border=True):
-            st.subheader("Produto Interno Bruto - PIB (2023)")
-            exibir_grafico(fig_tm_PIB_ai)
-    with linha2_col2:
-        with st.container(border=True):
-            st.subheader("Estoque de Empregos Formais - RAIS 2025")
-            exibir_grafico(fig_emp)
-
-
-# ==============================================================================
-# ABA 4: EDUCAÇÃO E QUALIFICAÇÃO PROFISSIONAL
-# ==============================================================================
-with aba_educ:
-    media_analf = df_filtrado['analfabetismo_perc'].mean()
-    max_analf_row = df_filtrado.loc[df_filtrado['analfabetismo_perc'].idxmax()]
-    min_analf_row = df_filtrado.loc[df_filtrado['analfabetismo_perc'].idxmin()]
-
-    e1, e2, e3 = st.columns(3)
-    e1.metric("Média de Analfabetismo (Filtro)", f"{media_analf:.1f}%".replace(".", ","))
-    e2.metric("Maior Taxa", f"{max_analf_row['analfabetismo_perc']:.1f}%".replace(".", ","), max_analf_row['municipio'])
-    e3.metric("Menor Taxa", f"{min_analf_row['analfabetismo_perc']:.1f}%".replace(".", ","), min_analf_row['municipio'])
-
-    st.write("")
-
-    col_edu, col_pbf = st.columns(2)
-    with col_edu:
-        with st.container(border=True):
-            st.subheader("Taxa de Analfabetismo (%)")
-            exibir_grafico(fig_mapa_edu)
-    with col_pbf:
-        with st.container(border=True):
-            st.subheader("Beneficiados pelo PBF (%)")
-            exibir_grafico(fig_mapa_bpc)
-
-
-# ==============================================================================
-# ABA 5: ECONOMIA SOLIDÁRIA
-# ==============================================================================
-with aba_ecosol:
-    total_empsol = df_filtrado['empsol_total'].sum() if 'empsol_total' in df_filtrado.columns else 0
-    total_empsol_aprov = df_filtrado['empsol_aprovado'].sum() if 'empsol_aprovado' in df_filtrado.columns else 0
-    total_empsol_proc_aprov = df_filtrado['empsol_processo_aprovacao'].sum() if 'empsol_processo_aprovacao' in df_filtrado.columns else 0
-
-    m1, m2, m3 = st.columns(3)
-    m1.metric("Total de Empreendimentos", f"{total_empsol:,.0f}".replace(",", "."))
-    m2.metric("Aprovados", f"{total_empsol_aprov:,.0f}".replace(",", "."))
-    m3.metric("Em Processo de Aprovação", f"{total_empsol_proc_aprov:,.0f}".replace(",", "."))
-
-    st.write("")
-
-    with st.container(border=True):
-        st.subheader("Distribuição de Empreendimentos Econômicos Solidários")
-        exibir_grafico(fig_mapa_empsol)
-
-
-# ==============================================================================
-# ABA 6: NOTAS ESTATÍSTICAS E REFERÊNCIAS
-# ==============================================================================
-with aba_ref:
-    st.subheader("📊 Notas Estatísticas (Base Geral)")
-    info_col1, info_col2, info_col3 = st.columns(3)
-
-    with info_col1:
-        with st.container(border=True):
-            st.markdown("#### 🚣 Pescadores")
-            st.markdown(
-                f"""
-                * **Total no Filtro:** {total_pescadores_filtrado:,.0f}
-                * Total geral da base (74.668) representa **42,2%** da Bahia.
-                """.replace(",", ".")
-            )
-
-    with info_col2:
-        with st.container(border=True):
-            st.markdown("#### ⛺ Comunidades Indígenas")
-            st.markdown(
-                """
-                * Total de aldeias indígenas: **4** (2 em Camaçari e 2 em Camamu).
-                * Representa **1,1%** do total do estado da Bahia.
-                """
-            )
-
-    with info_col3:
-        with st.container(border=True):
-            st.markdown("#### 🏘️ Comunidades Quilombolas")
-            st.markdown(
-                f"""
-                * **Total no Filtro:** {total_quilombos_filtrado:,.0f}
-                * Total geral da base (283) representa **15,6%** da Bahia.
-                """.replace(",", ".")
-            )
-
-    st.divider()
-
-    with st.container(border=True):
-        st.subheader("📌 Notas Metodológicas e Fontes")
-        st.markdown(
-            """
-            * **Comunidades quilombolas e aldeias indígenas:** Censo Demográfico IBGE 2022.
-            * **Comunidades ciganas:** Dados disponibilizados pelo Ministério da Igualdade Racial (MIR).
-            * **Pescadores:** Ministério da Pesca e Aquicultura (Painel Unificado do RGP).
-            * **Indicadores socioeconômicos:** SEI Bahia.
-            """
-        )
+# 11.1 GRÁFICO DE DISPERSÃO (PORTE x DINAMISMO RELATIVO)
+fig_disp_emp = px.scatter(
+    df_emp,
+    x="estoque_emprego_formal_valor",
+    y="taxa_cresc_emp",
+    size="populacao_valor",
+    color="area_influencia",
+    color_discrete_map=mapa_de_cores,
+    hover_name="municipio",
+    log_x=True,
+    labels={
+        "estoque_emprego_formal_valor": "Estoque de Empregos Formais (escala log)",
+        "taxa_cresc_emp": "Variação Relativa: Saldo / Estoque (%)",
+        "area_influencia": ""
+    },
+    hover_data={
+        "estoque_emprego_formal": True,
+        "saldo_emp_formal": True,
+        "taxa_cresc_emp": ":.2f",
+        "estoque_emprego_formal_valor": False,
+        "populacao_valor": False
+    }
+)
+fig_disp_emp.add_hline(
