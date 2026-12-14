@@ -913,18 +913,18 @@ with aba_vs:
         st.subheader("🗓️ Cronograma do Empreendimento")
         st.image("dados/cronograma.jpg")
     with col_info:
-        st.markdown("🚛 Integração Logística")
+        st.subheader("🚛 Integração Logística")
         st.image("dados/integracao_logistica.jpg")
         
 
     st.subheader("🌉 Conexões")
-    st.markdown("### Conexão Ponte")
+    st.markdown("Extensão total do Empreendimento")
     st.image("dados/conexao_ponte.jpg")
 
-    st.markdown("### Conexão Ponte - Salvador")
+    st.markdown(" Trecho em Salvador")
     st.image("dados/conexao_ponte_ssa.jpg")
 
-    st.markdown("### Conexão Ponte - Ilha de Itaparica")
+    st.markdown("Trecho na Ilha de Itaparica")
     st.image("dados/conexao_ponte_itaparica.jpg")
 
 
