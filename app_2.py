@@ -409,6 +409,7 @@ fig_mapa_reg.update_layout(margin={"r": 0, "t": 35, "l": 0, "b": 0}, height=460)
 # %% ABA COMUNIDADES TRADICIONAIS =============================================
 
 # %% 3. PESCADORES
+
 df_pescadores = df_filtrado.groupby('area_influencia', as_index=False)['Pescadores'].sum()
 total_pescadores_filtrado = df_filtrado['Pescadores'].sum()
 
@@ -449,6 +450,7 @@ fig_pesc_mun.update_layout(height=420, margin=dict(t=10, l=10, r=10, b=10))
 
 
 # %% 4. COMUNIDADES QUILOMBOLAS
+
 df_quilombos = df_filtrado.groupby('area_influencia', as_index=False)['comunidades_quilombolas'].sum()
 total_quilombos_filtrado = df_filtrado['comunidades_quilombolas'].sum()
 
@@ -491,6 +493,7 @@ fig_quilombolas_mun.update_layout(height=420, margin=dict(t=10, l=10, r=10, b=10
 
 
 # %% 5. FAMÍLIAS CIGANAS
+
 df_ciganos = df_filtrado.groupby('area_influencia', as_index=False)['familias_ciganas_MIR'].sum()
 total_ciganos_filtrado = df_filtrado['familias_ciganas_MIR'].sum()
 
@@ -937,11 +940,12 @@ aba_vs, aba_com_trad, aba_economia, aba_educ, aba_ecosol, aba_ref = st.tabs([
 with aba_vs:
     qtd_municipios_filtrados = df_filtrado['municipio'].nunique()
 
-    k1, k2, k3, k4 = st.columns(4)
+    k1, k2, k3, k4, k5 = st.columns(5)
     k1.metric("Municípios no Filtro", f"{qtd_municipios_filtrados}")
     k2.metric("População Total", f"{total_pop_filtrada:,.0f}".replace(",", "."))
     k3.metric("Pescadores", f"{total_pescadores_filtrado:,.0f}".replace(",", "."))
     k4.metric("Comunidades Quilombolas", f"{total_quilombos_filtrado:,.0f}".replace(",", "."))
+    k5.metric("Famílias Ciganas", f"{total_ciganos_filtrado:,.0f}".replace(",", "."))
 
     st.write("")
 
