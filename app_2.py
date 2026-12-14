@@ -968,7 +968,7 @@ with aba_vs:
     with col_info:
         with st.container(border=True):
             st.subheader("🚛 Integração Logística")
-            st.image("dados/integracao_logistica.jpg", width=1000)
+            st.image("dados/integracao_logistica.jpg", width="stretch")
 
     st.divider()
 
@@ -1029,25 +1029,24 @@ with aba_com_trad:
 # ABA 3: INDICADORES ECONÔMICOS (Grade 2x2)
 # ==============================================================================
 with aba_economia:
+    with st.container(border=True):
+        st.subheader("Densidade Demográfica (hab./km²)")
+        exibir_grafico(fig_mapa_dens_dem)
+            
     linha1_col1, linha1_col2 = st.columns(2)
     with linha1_col1:
         with st.container(border=True):
-            st.subheader("Densidade Demográfica (hab./km²)")
-            exibir_grafico(fig_mapa_dens_dem)
-    with linha1_col2:
-        with st.container(border=True):
             st.subheader("População (2025)")
             exibir_grafico(fig_pop)
-
-    linha2_col1, linha2_col2 = st.columns(2)
-    with linha2_col1:
+    with linha1_col2:
         with st.container(border=True):
             st.subheader("Produto Interno Bruto - PIB (2023)")
             exibir_grafico(fig_tm_PIB_ai)
-    with linha2_col2:
-        with st.container(border=True):
-            st.subheader("Estoque de Empregos Formais - RAIS 2025")
-            exibir_grafico(fig_emp)
+
+
+    with st.container(border=True):
+        st.subheader("Estoque de Empregos Formais - RAIS 2025")
+        exibir_grafico(fig_emp)
 
 
 # ==============================================================================
