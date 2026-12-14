@@ -1,253 +1,234 @@
 # -*- coding: utf-8 -*-
 
 """
-
 Created on Fri Jul 17 15:11:22 2026
-
- 
-
 @author: AEPIT/MTE
-
 """
-
- 
-
- 
-
 # %% ==============================================================================
-
 # BIBLIOTECAS
-
 # =================================================================================
-
- 
 
 import streamlit as st
-
 import pandas as pd
-
 import numpy as np
-
 import plotly.express as px
-
 import plotly.io as pio
-
 import json
-
 import plotly.graph_objects as go
 
- 
 
 # %% ==============================================================================
-
-# PÁGINA
-
+# PÁGINA, CORES E TIPOGRAFIA
 # =================================================================================
 
- 
-
-st.set_page_config(page_title="Meu Dashboard", 
-
-                   layout="wide")
-
- 
-
-st.markdown(
-
-    """
-
-    <style>
-
-    /* Paleta centralizada: altere apenas os códigos hexadecimais aqui */
-
-    :root {
-
-        --cor-fundo-pagina: #F5F7FA;
-
-        --cor-fundo-sidebar: #1B365D;
-
-        --cor-texto-sidebar: #FFFFFF;
-
-        --cor-tag-filtro: #2E86AB;
-
-        --cor-destaque: #1B365D;
-
-        --cor-card: #FFFFFF;
-
-    }
-
- 
-
-    /* Fundo da página principal */
-
-    .stApp {
-
-        background-color: var(--cor-fundo-pagina);
-
-    }
-
- 
-
-    /* Barra lateral (Sidebar) */
-
-    [data-testid="stSidebar"] {
-
-        background-color: var(--cor-fundo-sidebar);
-
-    }
-
-    [data-testid="stSidebar"] h1,
-
-    [data-testid="stSidebar"] h2,
-
-    [data-testid="stSidebar"] h3,
-
-    [data-testid="stSidebar"] label,
-
-    [data-testid="stSidebar"] p {
-
-        color: var(--cor-texto-sidebar) !important;
-
-    }
-
- 
-
-    /* Etiquetas (tags) selecionadas dentro do st.multiselect */
-
-    span[data-baseweb="tag"] {
-
-        background-color: var(--cor-tag-filtro) !important;
-
-        color: #FFFFFF !important;
-
-        border-radius: 6px;
-
-    }
-
- 
-
-    /* Estilo dos containers com borda (efeito card branco) */
-
-    [data-testid="stVerticalBlockBorderWrapper"] {
-
-        background-color: var(--cor-card);
-
-        border-radius: 10px;
-
-        padding: 12px;
-
-        box-shadow: 0 1px 3px rgba(0, 0, 0, 0.06);
-
-    }
-
- 
-
-    /* Abas mais legíveis */
-
-    button[data-baseweb="tab"] {
-
-        font-weight: 600;
-
-        color: #4A5568;
-
-    }
-
-    button[data-baseweb="tab"][aria-selected="true"] {
-
-        color: var(--cor-destaque) !important;
-
-    }
-
- 
-
-    /* Aplica altura fixa SOMENTE na imagem dentro da classe .capa-container */
-
-    .capa-container img {
-
-        height: 420px;
-
-        width: 100%;
-
-        object-fit: cover;
-
-        border-radius: 10px;
-
-    }
-
-    </style>
-
-    """,
-
-    unsafe_allow_html=True
-
+st.set_page_config(
+    page_title="Relatório de Impacto - Ponte Salvador-Itaparica",
+    page_icon="🌉",
+    layout="wide"
 )
 
- 
+st.markdown(
+    """
+    <style>
+    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap');
+
+    /* Paleta centralizada: altere apenas os códigos hexadecimais aqui */
+    :root {
+        --cor-fundo-pagina: #F5F7FA;
+        --cor-fundo-sidebar: #1B365D;
+        --cor-texto-sidebar: #FFFFFF;
+        --cor-tag-filtro: #1A6B7C;
+        --cor-destaque: #1B365D;
+        --cor-card: #FFFFFF;
+    }
+
+    /* Tipografia global (corpo, filtros e textos) */
+    html, body, [class*="css"], .stApp {
+        font-family: 'Inter', sans-serif !important;
+        background-color: var(--cor-fundo-pagina);
+        color: #1C2833;
+    }
+
+    /* Títulos e subtítulos com destaque geométrico */
+    h1, h2, h3, [data-testid="stHeading"] {
+        font-family: 'Plus Jakarta Sans', sans-serif !important;
+        letter-spacing: -0.02em;
+        color: var(--cor-destaque);
+    }
+
+    h3 {
+        font-weight: 500 !important;
+        color: #475569 !important;
+    }
+
+    /* Números dos cards st.metric */
+    [data-testid="stMetricValue"] {
+        font-family: 'Plus Jakarta Sans', sans-serif !important;
+        font-weight: 700;
+        font-variant-numeric: tabular-nums;
+        color: var(--cor-destaque);
+    }
+
+    /* Barra lateral (Sidebar) */
+    [data-testid="stSidebar"] {
+        background-color: var(--cor-fundo-sidebar);
+    }
+    [data-testid="stSidebar"] h1,
+    [data-testid="stSidebar"] h2,
+    [data-testid="stSidebar"] h3,
+    [data-testid="stSidebar"] label,
+    [data-testid="stSidebar"] p {
+        color: var(--cor-texto-sidebar) !important;
+    }
+
+    /* Caixa do multiselect na barra lateral */
+    [data-testid="stSidebar"] div[data-baseweb="select"] > div {
+        background-color: #F0F4F8 !important;
+        border: 1px solid #33527A !important;
+        border-radius: 8px !important;
+    }
+
+    /* Etiquetas (botões) selecionadas nos filtros */
+    [data-testid="stSidebar"] [data-baseweb="tag"],
+    [data-baseweb="tag"],
+    [data-baseweb="tag"] > span {
+        background: var(--cor-tag-filtro) !important;
+        background-color: var(--cor-tag-filtro) !important;
+        color: #FFFFFF !important;
+        border-radius: 6px !important;
+        border: none !important;
+    }
+
+    /* Ícone "x" dentro da etiqueta do filtro */
+    [data-baseweb="tag"] svg,
+    [data-baseweb="tag"] svg path {
+        fill: #FFFFFF !important;
+        color: #FFFFFF !important;
+    }
+
+    /* Containers com borda (efeito card branco) */
+    [data-testid="stVerticalBlockBorderWrapper"] {
+        background-color: var(--cor-card);
+        border-radius: 10px;
+        padding: 12px;
+        box-shadow: 0 1px 3px rgba(0, 0, 0, 0.06);
+    }
+
+    /* Abas mais legíveis e linha ativa em azul-petróleo */
+    button[data-baseweb="tab"] {
+        font-family: 'Inter', sans-serif !important;
+        font-weight: 600;
+        color: #4A5568;
+    }
+    button[data-baseweb="tab"][aria-selected="true"] {
+        color: var(--cor-destaque) !important;
+    }
+    [data-baseweb="tab-highlight"] {
+        background-color: var(--cor-tag-filtro) !important;
+    }
+
+    /* Aplica altura fixa SOMENTE na imagem logo após .capa-marker */
+    div:has(.capa-marker) + div [data-testid="stImage"] img {
+        height: 420px;
+        width: 100%;
+        object-fit: cover;
+        border-radius: 10px;
+    }
+    </style>
+    """,
+    unsafe_allow_html=True
+)
 
 st.title("Relatório de Impacto nas Áreas de Influência")
-
 st.subheader("Sistema Rodoviário Ponte Salvador - Ilha de Itaparica")
 
- 
-
-# Imagem da capa
-
-st.markdown('<div class="capa-container">', unsafe_allow_html=True)
-
+# Imagem da capa (marcador isola o CSS apenas para esta imagem)
+st.markdown('<span class="capa-marker"></span>', unsafe_allow_html=True)
 st.image("dados/imagem_capa.jpg", width="stretch")
-
-st.markdown('</div>', unsafe_allow_html=True)
-
 st.divider()
 
  
-
- 
-
 # %% ==============================================================================
-
-# DADOS
-
+# TEMA GLOBAL PLOTLY E FUNÇÃO AUXILIAR
 # =================================================================================
 
- 
+pio.templates["tema_dashboard"] = go.layout.Template(
+    layout=go.Layout(
+        paper_bgcolor="rgba(0,0,0,0)",
+        plot_bgcolor="rgba(0,0,0,0)",
+        font=dict(
+            family="Inter, Segoe UI, Roboto, sans-serif",
+            size=13,
+            color="#1C2833"
+        ),
+        title=dict(
+            font=dict(family="Plus Jakarta Sans, Inter, sans-serif", size=15, color="#1B365D"),
+            x=0,
+            xanchor="left",
+            pad=dict(b=10)
+        ),
+        legend=dict(
+            orientation="h",
+            yanchor="bottom",
+            y=1.02,
+            xanchor="left",
+            x=0,
+            title_text="",
+            bgcolor="rgba(0,0,0,0)",
+            font=dict(size=12, color="#334155")
+        ),
+        xaxis=dict(
+            showgrid=True,
+            gridcolor="#E2E8F0",
+            zeroline=False,
+            linecolor="#CBD5E1"
+        ),
+        yaxis=dict(
+            showgrid=False,
+            zeroline=False,
+            linecolor="#CBD5E1"
+        ),
+        hoverlabel=dict(
+            bgcolor="#FFFFFF",
+            bordercolor="#CBD5E1",
+            font=dict(family="Inter, Segoe UI, sans-serif", size=12, color="#1C2833")
+        ),
+        margin=dict(l=10, r=10, t=45, b=10)
+    )
+)
+
+pio.templates.default = "tema_dashboard"
+
+
+def exibir_grafico(figura, altura=None, mostrar_legenda=None):
+    if altura is not None:
+        figura.update_layout(height=altura)
+    if mostrar_legenda is not None:
+        figura.update_layout(showlegend=mostrar_legenda)
+    st.plotly_chart(figura, use_container_width=True, theme=None)
+
+
+# %% ==============================================================================
+# DADOS
+# =================================================================================
 
 tabela = pd.read_csv("dados/df.csv",
-
                      encoding="latin-1",
-
                      sep=";")
-
  
-
 # Remove possíveis espaços extras no nome das colunas
-
 tabela.columns = tabela.columns.str.strip()
 
- 
-
 # Carregar a base de dados de coordenadas do Brasil
-
 cod_municipios = pd.read_csv("dados/municipios.csv",
-
                      encoding="latin-1",
-
                      sep = ";")
 
- 
-
 ## Filtrar apenas o estado da Bahia (Código IBGE = 29)
-
 df_bahia = cod_municipios[cod_municipios['codigo_uf'] == 29].copy()
 
- 
-
- 
-
 # Carregar o arquivo GeoJSON baixado localmente ---
-
 with open("dados/geojs-29-mun.json", "r", encoding="utf-8") as f:
-
     geojson_bahia = json.load(f)
 
 # %% ==============================================================================
