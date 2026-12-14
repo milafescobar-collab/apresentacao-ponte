@@ -867,10 +867,12 @@ fig_mapa_pbf = px.choropleth_map(
     color_continuous_scale='Plasma',
     labels={
         'territorio_identidade': 'Território de Identidade',
+        'area_influencia': 'Área de Influência',
         'beneficiados_PBF_perc': 'Beneficiados PBF (%)'
     },
     hover_name="municipio",
-    hover_data={"area_influencia": True, "codigo_ibge": False},
+    hover_data={"area_influencia": True, 
+                "codigo_ibge": False},
     zoom=7,
     center={"lat": -12.97, "lon": -38.50},
     map_style="open-street-map",
@@ -1083,6 +1085,9 @@ with aba_economia:
             st.subheader("Produto Interno Bruto - PIB (2023)")
             exibir_grafico(fig_tm_PIB_ai)
     
+    with st.container(border=True):
+            st.subheader("Beneficiários no Programa Bolsa Família")
+            exibir_grafico(fig_mapa_pbf)
     
     st.write("")
     
@@ -1102,10 +1107,6 @@ with aba_economia:
     )
     st.write("")
     
-    with st.container(border=True):
-            st.subheader("Beneficiários no Programa Bolsa Família (% da pop.)")
-            exibir_grafico(fig_mapa_pbf)
-
 
     with st.container(border=True):
         st.subheader("Estoque de Empregos Formais - RAIS 2025")
