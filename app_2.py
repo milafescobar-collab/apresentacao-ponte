@@ -882,25 +882,100 @@ fig_vab.update_layout(
 
 
 
-# %% 11. GRÁFICO SUNBURST ESTOQUE EMPREGOS FORMAIS
-fig_emp = px.sunburst(
-    df_filtrado,
-    path=['area_influencia', 'municipio'],
-    values='estoque_emprego_formal_valor',
-    color='area_influencia',
+# %% 11. EMPREGO
+
+# %% EMPREGO FORMAL: ESTOQUE, SALDO E SETORES
+df_emp = df_filtrado.copy()
+df_emp["taxa_cresc_emp"] = np.where(
+    df_emp["estoque_emprego_formal_valor"] > 0,
+    (df_emp["saldo_emp_formal_valor"] / df_emp["estoque_emprego_formal_valor"]) * 100,
+    0
+)
+
+# 11.1 GRÁFICO DE DISPERSÃO (PORTE x DINAMISMO RELATIVO)
+fig_disp_emp = px.scatter(
+    df_emp,
+    x="estoque_emprego_formal_valor",
+    y="taxa_cresc_emp",
+    size="populacao_valor",
+    color="area_influencia",
     color_discrete_map=mapa_de_cores,
+    hover_name="municipio",
+    log_x=True,
+    labels={
+        "estoque_emprego_formal_valor": "Estoque de Empregos Formais (escala log)",
+        "taxa_cresc_emp": "Variação Relativa: Saldo / Estoque (%)",
+        "area_influencia": "Área de Influência"
+    },
     hover_data={
-        'area_influencia': False,
-        'estoque_emprego_formal': True,
-        'saldo_emp_formal': True,
-        'estoque_servicos': True,
-        'estoque_comercio': True,
-        'estoque_industria_2025': True,
-        'estoque_agro': True,
-        'estoque_const.civil': True
+        "estoque_emprego_formal": True,
+        "saldo_emp_formal": True,
+        "taxa_cresc_emp": ":.2f",
+        "estoque_emprego_formal_valor": False,
+        "populacao_valor": False
     }
 )
-fig_emp.update_layout(height=450, margin=dict(t=10, l=10, r=10, b=10))
+fig_disp_emp.add_hline(y=0, line_dash="dash", line_color="#94A3B8", annotation_text="Estabilidade (0%)")
+fig_disp_emp.update_layout(height=430)
+
+# 11.2 BARRAS DIVERGENTES DE SALDO (MAIORES POSITIVOS + TODOS OS NEGATIVOS)
+df_pos = df_emp[df_emp["saldo_emp_formal_valor"] > 0].nlargest(10, "saldo_emp_formal_valor")
+df_neg = df_emp[df_emp["saldo_emp_formal_valor"] < 0].nsmallest(10, "saldo_emp_formal_valor")
+df_saldo_destaque = pd.concat([df_neg, df_pos]).sort_values("saldo_emp_formal_valor")
+df_saldo_destaque["direcao"] = np.where(df_saldo_destaque["saldo_emp_formal_valor"] >= 0, "Positivo", "Negativo")
+
+fig_saldo_div = px.bar(
+    df_saldo_destaque,
+    x="saldo_emp_formal_valor",
+    y="municipio",
+    color="direcao",
+    orientation="h",
+    text_auto=True,
+    color_discrete_map={"Positivo": "#1A6B7C", "Negativo": "#C0392B"},
+    labels={
+        "saldo_emp_formal_valor": "Saldo de Empregos Formais",
+        "municipio": "",
+        "direcao": "Saldo"
+    },
+    hover_data={"estoque_emprego_formal": True, "area_influencia": True, "direcao": False}
+)
+fig_saldo_div.add_vline(x=0, line_color="#475569", line_width=1)
+fig_saldo_div.update_layout(height=460, showlegend=True)
+
+# 11.3 COMPOSIÇÃO SETORIAL DO ESTOQUE (100% EMPILHADA POR ÁREA DE INFLUÊNCIA)
+mapa_setores = {
+    "estoque_servicos_valor": "Serviços",
+    "estoque_comercio_valor": "Comércio",
+    "estoque_industria_valor": "Indústria",
+    "estoque_const.civil_valor": "Construção Civil",
+    "estoque_agro_valor": "Agropecuária"
+}
+df_setores = df_emp.groupby("area_influencia", as_index=False)[list(mapa_setores.keys())].sum()
+df_setores = df_setores.rename(columns=mapa_setores)
+cols_setores = list(mapa_setores.values())
+
+df_setores["total_set"] = df_setores[cols_setores].sum(axis=1)
+for c in cols_setores:
+    df_setores[c] = np.where(df_setores["total_set"] > 0, df_setores[c] / df_setores["total_set"] * 100, 0)
+
+df_setores_long = df_setores.melt(
+    id_vars="area_influencia",
+    value_vars=cols_setores,
+    var_name="Setor",
+    value_name="Participação (%)"
+)
+
+fig_setores = px.bar(
+    df_setores_long,
+    x="Participação (%)",
+    y="area_influencia",
+    color="Setor",
+    orientation="h",
+    text=df_setores_long["Participação (%)"].map(lambda v: f"{v:.1f}%" if v >= 5 else ""),
+    color_discrete_sequence=["#1B365D", "#1A6B7C", "#2E86AB", "#F59E0B", "#59A14F"],
+    labels={"area_influencia": ""}
+)
+fig_setores.update_layout(barmode="stack", xaxis_range=[0, 100], height=340)
 
 
 # %% 12 EDUCAÇÃO 
@@ -1270,7 +1345,7 @@ with aba_economia:
 
 
     with st.container(border=True):
-        st.subheader("Valor Agregado Bruto (2021)")
+        st.subheader("Valor Agregado Bruto - % (2021)")
         exibir_grafico(fig_vab)
 
 
