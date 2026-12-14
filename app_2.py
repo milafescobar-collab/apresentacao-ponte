@@ -968,7 +968,7 @@ with aba_vs:
     with col_info:
         with st.container(border=True):
             st.subheader("🚛 Integração Logística")
-            st.image("dados/integracao_logistica.jpg", width=700)
+            st.image("dados/integracao_logistica.jpg", width=1000)
 
     st.divider()
 
