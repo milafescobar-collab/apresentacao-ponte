@@ -605,8 +605,6 @@ fig_mapa_pop_trad_rel.update_layout(
 
 # %% 7. MAPA DENSIDADE POPULACIONAL
 
-# %% 7. MAPA DENSIDADE POPULACIONAL - OPÇÃO 3 (QUANTIS CONTÍNUOS)
-
 valores = df_filtrado["densidade_demografica_hab_km"].dropna()
 quantis = np.quantile(valores, [0.0, 0.20, 0.40, 0.60, 0.80, 0.95, 1.0])
 
@@ -655,8 +653,8 @@ fig_mapa_dens_dem = px.choropleth_map(
     },
     zoom=7,
     center={"lat": -12.97, "lon": -38.50},
-    map_style="carto-positron",
-    opacity=0.8
+    map_style="open-street-map",
+    opacity=0.7
 )
 
 fig_mapa_dens_dem.update_layout(
