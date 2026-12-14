@@ -1339,10 +1339,6 @@ with aba_economia:
     st.write("")
     
 
-    with st.container(border=True):
-        st.subheader("Estoque de Empregos Formais - RAIS 2025")
-        exibir_grafico(fig_emp)
-
 
     with st.container(border=True):
         st.subheader("Valor Agregado Bruto - % (2021)")
