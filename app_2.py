@@ -802,7 +802,87 @@ fig_pop = px.treemap(
 fig_pop.update_layout(height=450, margin=dict(t=45, l=10, r=10, b=10))
 
 
-# %% 10. GRÁFICO SUNBURST ESTOQUE EMPREGOS FORMAIS
+
+# %% 10. VAB 
+
+var_vab = [
+    {"coluna": "VAB_com_serv_2021", "label": "VAB Comércio e Serviços", "escala": "Plasma"},
+    {"coluna": "VAB_agro_2021", "label": "VAB Agropecuária", "escala": "Plasma"},
+    {"coluna": "VAB_ind_2021", "label": "VAB Indústria", "escala": "Plasma"}
+]
+
+fig_vab = go.Figure()
+
+for idx, var in enumerate(var_vab):
+    col = var["coluna"]
+    visivel = (idx == 0)
+    hover_texto = [
+        f"<b>{muni}</b><br>"
+        f"Território: {terr}<br>"
+        f"Área de Influência: {area}<br>"
+        f"{var['label']}: {val:,}"
+        for muni, terr, area, val in zip(
+            df_filtrado["municipio"],
+            df_filtrado["territorio_identidade"],
+            df_filtrado["area_influencia"],
+            df_filtrado[col]
+        )
+    ]
+
+    fig_vab.add_trace(
+        go.Choroplethmap(
+            geojson=geojson_bahia,
+            locations=df_filtrado["codigo_ibge"],
+            featureidkey="properties.id",
+            z=df_filtrado[col],
+            colorscale=var["escala"],
+            zmin=float(df_filtrado[col].min()),
+            zmax=float(df_filtrado[col].max()),
+            name=var["label"],
+            visible=visivel,
+            text=hover_texto,
+            hoverinfo="text",
+            marker_opacity=0.7,
+            colorbar=dict(title=dict(text=var["label"]), x=1.02, len=0.75)
+        )
+    )
+
+botoes_abs = [
+    dict(
+        method="update",
+        label=var["label"],
+        args=[
+            {"visible": [j == i for j in range(len(var_vab))]},
+            {"title.text": f"Distribuição: {var['label']}"}
+        ]
+    )
+    for i, var in enumerate(var_vab)
+]
+
+fig_vab.update_layout(
+    title=dict(text=f"Distribuição: {var_vab[0]['label']}", x=0.02, y=0.97),
+    height=460,
+    map=dict(style="open-street-map", center={"lat": -12.97, "lon": -38.50}, zoom=6),
+    updatemenus=[
+        dict(
+            buttons=botoes_abs,
+            direction="down",
+            showactive=True,
+            x=0.02,
+            xanchor="left",
+            y=0.96,
+            yanchor="top",
+            bgcolor="#FFFFFF",
+            bordercolor="#CBD5E1",
+            font=dict(size=12, color="#1C2833")
+        )
+    ],
+    margin={"r": 0, "t": 45, "l": 0, "b": 0}
+)
+
+
+
+# %% 11. GRÁFICO SUNBURST ESTOQUE EMPREGOS FORMAIS
 fig_emp = px.sunburst(
     df_filtrado,
     path=['area_influencia', 'municipio'],
@@ -823,9 +903,9 @@ fig_emp = px.sunburst(
 fig_emp.update_layout(height=450, margin=dict(t=10, l=10, r=10, b=10))
 
 
-# %% 11. EDUCAÇÃO 
+# %% 12 EDUCAÇÃO 
 
-# 11.1 MAPA TX ANALFABETISMO
+# 12.1 MAPA TX ANALFABETISMO
 fig_mapa_edu = px.choropleth_map(
     df_filtrado,
     geojson=geojson_bahia,
@@ -853,7 +933,7 @@ fig_mapa_edu = px.choropleth_map(
 fig_mapa_edu.update_layout(height=460, margin=dict(t=10, l=0, r=0, b=0))
 
 
-# 11.2 MAPA IDEB ENSINO MÉDIO
+# 12.2 MAPA IDEB ENSINO MÉDIO
 fig_mapa_ideb = px.choropleth_map(
     df_filtrado,
     geojson=geojson_bahia,
@@ -881,7 +961,7 @@ fig_mapa_ideb.update_layout(height=460, margin=dict(t=10, l=0, r=0, b=0))
 
 
 
-# %% 12. MAPA INTERATIVO DA TX PESSOAS NO PBF
+# %% 13. MAPA INTERATIVO DA TX PESSOAS NO PBF
 fig_mapa_pbf = px.choropleth_map(
     df_filtrado,
     geojson=geojson_bahia,
@@ -905,9 +985,9 @@ fig_mapa_pbf = px.choropleth_map(
 fig_mapa_pbf.update_layout(height=460, margin=dict(t=10, l=0, r=0, b=0))
 
 
-# %% 13. EMPREENDIMENTOS ECONÔMICOS SOLIDÁRIOS
+# %% 14. EMPREENDIMENTOS ECONÔMICOS SOLIDÁRIOS
 
-# 13.1 MAPA EMP.SOL.
+# 14.1 MAPA EMP.SOL.
 variaveis_empsol = [
     {"coluna": "empsol_total", "label": "Total", "escala": "Plasma"},
     {"coluna": "empsol_aprovado", "label": "Aprovados", "escala": "Plasma"},
@@ -983,7 +1063,7 @@ fig_mapa_empsol.update_layout(
     margin={"r": 0, "t": 45, "l": 0, "b": 0}
 )
 
-# 13.2 DF CADSOL
+# 14.2 DF CADSOL
 
 # Sincroniza com os municípios ativos nos filtros da barra lateral
 cadsol_filtrado = df_cadsol[df_cadsol["codigo_ibge"].isin(df_filtrado["codigo_ibge"])].copy()
