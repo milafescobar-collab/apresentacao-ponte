@@ -918,13 +918,13 @@ with aba_vs:
         
 
     st.subheader("🌉 Conexões")
-    st.markdown("Extensão total do Empreendimento")
+    st.markdown("#### Extensão total do Empreendimento")
     st.image("dados/conexao_ponte.jpg")
 
-    st.markdown(" Trecho em Salvador")
+    st.markdown("#### Acessos que ligam à ponte em Salvador")
     st.image("dados/conexao_ponte_ssa.jpg")
 
-    st.markdown("Trecho na Ilha de Itaparica")
+    st.markdown("#### Acessos que ligam à ponte na Ilha de Itaparica")
     st.image("dados/conexao_ponte_itaparica.jpg")
 
 
