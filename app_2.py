@@ -12,6 +12,7 @@ Created on Fri Jul 17 15:11:22 2026
 
 import streamlit as st
 import pandas as pd
+import numpy as np
 import plotly.express as px
 import plotly.io as pio
 import json
