@@ -1026,7 +1026,7 @@ with aba_com_trad:
 
 
 # ==============================================================================
-# ABA 3: INDICADORES ECONÔMICOS (Grade 2x2)
+# ABA 3: INDICADORES ECONÔMICOS
 # ==============================================================================
 with aba_economia:
     with st.container(border=True):
@@ -1043,6 +1043,10 @@ with aba_economia:
             st.subheader("Produto Interno Bruto - PIB (2023)")
             exibir_grafico(fig_tm_PIB_ai)
 
+    a1, a2 = st.columna(2)
+    a1.metric("Taxa de Informalidade Bahia (PNADC - 3° sem/2026)", "51,2% (3° maior taxa, BR: 37,5%)")
+    a2.metric("Taxa de Subutilização da Força de Trabalho Bahia (PNADC - 3° sem/2026)", "23,6% (2° maior taxa, BR: 13%)")
+     st.write("")
 
     with st.container(border=True):
         st.subheader("Estoque de Empregos Formais - RAIS 2025")
