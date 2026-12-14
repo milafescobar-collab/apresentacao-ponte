@@ -840,6 +840,11 @@ with aba_vs:
     st.plotly_chart(fig, use_container_width=True)
     st.markdown("<br>", unsafe_allow_html=True)
 
+    st.subheader("Territórios de Identidade Afetados")
+    qtd_municipios_filtrados = df_filtrado['municipio'].nunique()
+    st.markdown(f"**{qtd_municipios_filtrados} Cidades selecionadas no filtro atual**")
+    st.plotly_chart(fig_mapa_reg, use_container_width=True)
+
 
 # ==============================================================================
 # ABA 2: COMUNIDADES TRADICIONAIS
@@ -887,10 +892,6 @@ with aba_com_trad:
 # CONTEÚDO DA ABA 2: INDICADORES ECONÔMICOS
 # ==============================================================================
 with aba_economia:
-    st.subheader("Territórios de Identidade Afetados")
-    qtd_municipios_filtrados = df_filtrado['municipio'].nunique()
-    st.markdown(f"**{qtd_municipios_filtrados} Cidades selecionadas no filtro atual**")
-    st.plotly_chart(fig_mapa_reg, use_container_width=True)
   
     st.subheader("População (2025)")
     st.plotly_chart(fig_pop, use_container_width=True)
