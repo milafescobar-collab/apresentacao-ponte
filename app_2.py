@@ -1067,6 +1067,16 @@ df["qtd_cursos_pmq"] = df["cursos"].fillna("").apply(
     lambda x: len([c.strip() for c in str(x).split("\n") if c.strip()])
 )
 
+# Padronização leve de grafia nos nomes dos cursos
+correcoes_cursos = {
+    "Cuidador de Idoso": "Cuidador de Idosos",
+    "Auxiliar administrativo": "Auxiliar Administrativo",
+    "Energia Solar Fotovaltaica": "Energia Solar Fotovoltaica",
+    "Recpcionista": "Recepcionista",
+    "Design Gráco com IA": "Design Gráfico com IA",
+    "Informatica": "Informática",
+    "Social Midia": "Social Media",
+}
 
 # %% 13. MAPA INTERATIVO DA TX PESSOAS NO PBF
 fig_mapa_pbf = px.choropleth_map(
