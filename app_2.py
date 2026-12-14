@@ -964,7 +964,7 @@ with aba_vs:
     with col_crono:
         with st.container(border=True):
             st.subheader("🗓️ Cronograma do Empreendimento")
-            st.image("dados/cronograma.jpg", width="stretch")
+            st.image("dados/cronograma.jpg", width=450)
     with col_info:
         with st.container(border=True):
             st.subheader("🚛 Integração Logística")
