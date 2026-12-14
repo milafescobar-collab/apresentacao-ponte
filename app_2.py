@@ -263,7 +263,33 @@ colunas_decimais = [
 for col in colunas_decimais:
     df[col] = df[col].astype(str).str.replace(',', '.').astype(float)
 
+# %% CARREGAMENTO E LIMPEZA DOS DADOS DO CADSOL
 
+df_cadsol = pd.read_csv(
+    "dados/cadsol.csv",
+    encoding="latin-1",
+    sep=";"
+)
+
+df_cadsol = df_cadsol.rename(columns={
+    "Cod_ibge": "codigo_ibge",
+    "Município": "municipio",
+    "Status do Processo": "status_processo",
+    "Quantas se identificam como mulheres?": "mulheres",
+    "Quantos se identificam como homens?": "homens",
+    "Quantos se identificam com outros gêneros?": "outros_generos",
+    "Quantidade de participantes (sócios(as) Total)": "total_socios",
+    "Forma de Organização": "forma_organizacao",
+    "Selecione o ramo de atuação do empreendimento": "ramo_atuacao"
+})
+
+df_cadsol["codigo_ibge"] = df_cadsol["codigo_ibge"].astype(str)
+df_cadsol["ramo_atuacao"] = df_cadsol["ramo_atuacao"].fillna("Não informado")
+for c in ["mulheres", "homens", "outros_generos", "total_socios"]:
+    df_cadsol[c] = df_cadsol[c].fillna(0).astype(int)
+
+# Sincroniza com os municípios ativos nos filtros da barra lateral
+cadsol_filtrado = df_cadsol[df_cadsol["codigo_ibge"].isin(df_filtrado["codigo_ibge"])].copy()
 
 
 # %% ==============================================================================
