@@ -1060,6 +1060,80 @@ fig_mapa_ideb = px.choropleth_map(
 )
 fig_mapa_ideb.update_layout(height=460, margin=dict(t=10, l=0, r=0, b=0))
 
+# 12.3.1 Mapa de Projetos PMQ
+fig_mapa_pmq = px.choropleth_map(
+    df_filtrado,
+    geojson=geojson_bahia,
+    locations="codigo_ibge",
+    featureidkey="properties.id",
+    color="projetos_pmq",
+    color_continuous_scale=[[0.0, "#E2E8F0"], [0.05, "#93C5FD"], [0.5, "#1A6B7C"], [1.0, "#1B365D"]],
+    labels={
+        "projetos_pmq": "Projetos PMQ",
+        "qtd_cursos_pmq": "Qtd. de Cursos",
+        "area_influencia": "Área de Influência",
+        "territorio_identidade": "Território de Identidade"
+    },
+    hover_name="municipio",
+    hover_data={
+        "codigo_ibge": False,
+        "projetos_pmq": True,
+        "qtd_cursos_pmq": True,
+        "area_influencia": True,
+        "territorio_identidade": True
+    },
+    zoom=7,
+    center={"lat": -12.97, "lon": -38.50},
+    map_style="open-street-map",
+    opacity=0.8
+)
+fig_mapa_pmq.update_layout(height=440, margin=dict(t=10, l=0, r=0, b=0))
+
+# 12.3.2 Ranking de Projetos por Município (apenas municípios atendidos)
+df_pmq_mun = df_filtrado[df_filtrado["projetos_pmq"] > 0].sort_values("projetos_pmq", ascending=True)
+fig_pmq_mun = px.bar(
+    df_pmq_mun,
+    x="projetos_pmq",
+    y="municipio",
+    color="area_influencia",
+    color_discrete_map=mapa_de_cores,
+    orientation="h",
+    text_auto=True,
+    labels={"projetos_pmq": "Quantidade de Projetos PMQ", "municipio": "", "area_influencia": ""},
+    hover_data={"qtd_cursos_pmq": True, "territorio_identidade": True}
+)
+fig_pmq_mun.update_traces(cliponaxis=False)
+fig_pmq_mun.update_layout(
+    height=440,
+    legend_title_text="",
+    yaxis=dict(automargin=True, ticksuffix="  "),
+    margin=dict(l=20, r=30, t=45, b=45, autoexpand=True)
+)
+
+# 12.3.3. Top 12 Cursos mais ofertados (em nº de municípios)
+df_top_cursos = (
+    df_pmq_cursos.groupby("curso", as_index=False)["municipio"]
+    .nunique()
+    .rename(columns={"municipio": "qtd_municipios"})
+    .nlargest(12, "qtd_municipios")
+    .sort_values("qtd_municipios", ascending=True)
+)
+fig_top_cursos = px.bar(
+    df_top_cursos,
+    x="qtd_municipios",
+    y="curso",
+    orientation="h",
+    text_auto=True,
+    color_discrete_sequence=["#1A6B7C"],
+    labels={"qtd_municipios": "Municípios com Oferta", "curso": ""}
+)
+fig_top_cursos.update_traces(cliponaxis=False)
+fig_top_cursos.update_layout(
+    height=420,
+    showlegend=False,
+    yaxis=dict(automargin=True, ticksuffix="  "),
+    margin=dict(l=20, r=30, t=20, b=45, autoexpand=True)
+)
 
 # 12.3 PROGRAMA MANOEL QUERINO
 
