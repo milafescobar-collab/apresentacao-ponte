@@ -291,19 +291,7 @@ for c in ["mulheres", "homens", "outros_generos", "total_socios"]:
 # Sincroniza com os municípios ativos nos filtros da barra lateral
 cadsol_filtrado = df_cadsol[df_cadsol["codigo_ibge"].isin(df_filtrado["codigo_ibge"])].copy()
 
-# %% GRÁFICO A: FORMA DE ORGANIZAÇÃO x STATUS
-df_org = cadsol_filtrado.groupby(["forma_organizacao", "status_processo"], as_index=False).size()
-fig_org = px.bar(
-    df_org,
-    x="size",
-    y="forma_organizacao",
-    color="status_processo",
-    orientation="h",
-    text_auto=True,
-    color_discrete_map={"Aprovado": "#1A6B7C", "Em processo de aprovação": "#94A3B8"},
-    labels={"size": "Qtd. de Empreendimentos", "forma_organizacao": "", "status_processo": ""}
-)
-fig_org.update_layout(yaxis={"categoryorder": "total ascending"}, height=380)
+
 
 
 # %% ==============================================================================
