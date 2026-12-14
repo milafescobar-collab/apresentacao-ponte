@@ -159,9 +159,12 @@ categorias_unicas_terrtorio = sorted(df['territorio_identidade'].unique())
 cores_territorio = ['#5B2260', '#384B43', '#B85723', '#FDBD59']
 mapa_cores_territorio = {cat: cores_territorio[i % len(cores_territorio)] for i, cat in enumerate(categorias_unicas_terrtorio)}
 
-# ABA VISÃO GERAL E COMUNIDADES ===============================================
+
+
+# ABA VISÃO GERAL =============================================================
 
 # %% 2. GRÁFICO ÁREAS DE INFLUÊNCIA ===========================================
+
 fig = px.choropleth_map(
     df_filtrado, 
     geojson=geojson_bahia,
@@ -197,7 +200,10 @@ fig = px.choropleth_map(
 fig.update_layout(margin={"r": 0, "t": 0, "l": 0, "b": 0})
 
 
-# %% PESCADORES
+
+# %% ABA COMUNIDADES TRADICIONAIS =============================================================
+
+# %% 3.PESCADORES
 
 # 3.1 GRÁFICO DE BARRAS - QUANTIDADE DE PESCADORES ============================
 
@@ -260,7 +266,8 @@ fig_quilombos = px.bar(
     orientation='h',
     color='area_influencia',
     color_discrete_map=mapa_de_cores,
-    labels={'area_influencia': 'Área de influência', 'comunidades_quilombolas': 'Total de Comunidades Quilombolas'},
+    labels={'area_influencia': 'Área de influência', 
+            'comunidades_quilombolas': 'Total de Comunidades Quilombolas'},
     barmode='group',       
     text_auto=True,        
     opacity=0.7  
@@ -304,7 +311,8 @@ fig_ciganos = px.bar(
     orientation='h',
     color='area_influencia',
     color_discrete_map=mapa_de_cores,
-    labels={'area_influencia': 'Área de influência', 'familias_ciganas_MIR': 'Famílias Ciganas'},
+    labels={'area_influencia': 'Área de influência', 
+            'familias_ciganas_MIR': 'Famílias Ciganas'},
     barmode='group',
     text_auto=True,
     opacity=0.7  
@@ -562,7 +570,14 @@ fig_mapa_reg = px.choropleth_map(
     featureidkey="properties.id",
     color="territorio_identidade",
     color_discrete_map=mapa_cores_territorio,
-    labels={'territorio_identidade': 'Território de Identidade'},
+    labels={"area_influencia": "Área de Influência",
+            "territorio_identidade": "Território de Identidade",
+           "populacao": "População",
+           "urbanizacao":"Urbanização",
+           "IDH_2010":"IDH",
+           "indice_gini": "ìndice de Gini",
+           "beneficiados_PBF": "Beneficiados PBF",
+           "PIB_per_capita": "PIB Per Capita"},
     hover_name="municipio",
     hover_data={
         "Pescadores": False,
