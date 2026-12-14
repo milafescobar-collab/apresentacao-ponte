@@ -1046,7 +1046,7 @@ with aba_economia:
     a1, a2 = st.columna(2)
     a1.metric("Taxa de Informalidade Bahia (PNADC - 3° sem/2026)", "51,2% (3° maior taxa, BR: 37,5%)")
     a2.metric("Taxa de Subutilização da Força de Trabalho Bahia (PNADC - 3° sem/2026)", "23,6% (2° maior taxa, BR: 13%)")
-     st.write("")
+    st.write("")
 
     with st.container(border=True):
         st.subheader("Estoque de Empregos Formais - RAIS 2025")
