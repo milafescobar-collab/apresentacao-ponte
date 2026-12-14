@@ -153,7 +153,7 @@ pio.templates["tema_dashboard"] = go.layout.Template(
         plot_bgcolor="rgba(0,0,0,0)",
         font=dict(
             family="Inter, Segoe UI, Roboto, sans-serif",
-            size=13,
+            size=12,
             color="#1C2833"
         ),
         title=dict(
@@ -170,25 +170,29 @@ pio.templates["tema_dashboard"] = go.layout.Template(
             x=0,
             title_text="",
             bgcolor="rgba(0,0,0,0)",
-            font=dict(size=12, color="#334155")
+            font=dict(size=11, color="#334155")
         ),
         xaxis=dict(
             showgrid=True,
             gridcolor="#E2E8F0",
             zeroline=False,
-            linecolor="#CBD5E1"
+            linecolor="#CBD5E1",
+            automargin=True,
+            title_standoff=14
         ),
         yaxis=dict(
             showgrid=False,
             zeroline=False,
-            linecolor="#CBD5E1"
+            linecolor="#CBD5E1",
+            automargin=True,
+            title_standoff=14
         ),
         hoverlabel=dict(
             bgcolor="#FFFFFF",
             bordercolor="#CBD5E1",
             font=dict(family="Inter, Segoe UI, sans-serif", size=12, color="#1C2833")
         ),
-        margin=dict(l=10, r=10, t=45, b=10)
+        margin=dict(l=20, r=20, t=55, b=45, autoexpand=True)
     )
 )
 
@@ -196,10 +200,14 @@ pio.templates.default = "tema_dashboard"
 
 
 def exibir_grafico(figura, altura=None, mostrar_legenda=None):
+    layout_extra = dict(margin=dict(autoexpand=True))
     if altura is not None:
-        figura.update_layout(height=altura)
+        layout_extra["height"] = altura
     if mostrar_legenda is not None:
-        figura.update_layout(showlegend=mostrar_legenda)
+        layout_extra["showlegend"] = mostrar_legenda
+    figura.update_layout(**layout_extra)
+    figura.update_xaxes(automargin=True)
+    figura.update_yaxes(automargin=True)
     st.plotly_chart(figura, use_container_width=True, theme=None)
 
 
@@ -229,7 +237,6 @@ df_bahia = cod_municipios[cod_municipios['codigo_uf'] == 29].copy()
 # Carregar o arquivo GeoJSON baixado localmente
 with open("dados/geojs-29-mun.json", "r", encoding="utf-8") as f:
     geojson_bahia = json.load(f)
-
 
 
 # AJUSTES DF
@@ -385,7 +392,7 @@ fig = px.choropleth_map(
     map_style="open-street-map",
     opacity=0.7
 )
-fig.update_layout(margin={"r": 0, "t": 35, "l": 0, "b": 0}, height=460)
+fig.update_layout(margin={"r": 0, "t": 35, "l": 0, "b": 0}, height=460, legend_title_text="")
 
 
 # %% 2.1 MAPA DOS TERRITÓRIOS DE IDENTIDADE
@@ -427,13 +434,12 @@ fig_mapa_reg = px.choropleth_map(
     map_style="open-street-map",
     opacity=0.7
 )
-fig_mapa_reg.update_layout(margin={"r": 0, "t": 35, "l": 0, "b": 0}, height=460)
+fig_mapa_reg.update_layout(margin={"r": 0, "t": 35, "l": 0, "b": 0}, height=460, legend_title_text="")
 
 
 # %% ABA COMUNIDADES TRADICIONAIS =============================================
 
 # %% 3. PESCADORES
-
 df_pescadores = df_filtrado.groupby('area_influencia', as_index=False)['Pescadores'].sum()
 total_pescadores_filtrado = df_filtrado['Pescadores'].sum()
 
@@ -445,13 +451,14 @@ fig_pescadores = px.bar(
     orientation='h',
     color='area_influencia',
     color_discrete_map=mapa_de_cores,
-    labels={'area_influencia': 'Área de influência'},
+    labels={'area_influencia': ''},
     barmode='group',
     text_auto=True,
     opacity=0.85
 )
+fig_pescadores.update_traces(cliponaxis=False)
 fig_pescadores.update_layout(
-    margin={"r": 10, "t": 40, "l": 10, "b": 10},
+    margin={"r": 30, "t": 45, "l": 20, "b": 45, "autoexpand": True},
     height=420,
     bargap=0.25,
     showlegend=False
@@ -474,7 +481,6 @@ fig_pesc_mun.update_layout(height=420, margin=dict(t=10, l=10, r=10, b=10))
 
 
 # %% 4. COMUNIDADES QUILOMBOLAS
-
 df_quilombos = df_filtrado.groupby('area_influencia', as_index=False)['comunidades_quilombolas'].sum()
 total_quilombos_filtrado = df_filtrado['comunidades_quilombolas'].sum()
 
@@ -487,15 +493,16 @@ fig_quilombos = px.bar(
     color='area_influencia',
     color_discrete_map=mapa_de_cores,
     labels={
-        'area_influencia': 'Área de influência',
+        'area_influencia': '',
         'comunidades_quilombolas': 'Total de Comunidades Quilombolas'
     },
     barmode='group',
     text_auto=True,
     opacity=0.85
 )
+fig_quilombos.update_traces(cliponaxis=False)
 fig_quilombos.update_layout(
-    margin={"r": 10, "t": 40, "l": 10, "b": 10},
+    margin={"r": 30, "t": 45, "l": 20, "b": 45, "autoexpand": True},
     height=420,
     bargap=0.25,
     showlegend=False
@@ -517,7 +524,6 @@ fig_quilombolas_mun.update_layout(height=420, margin=dict(t=10, l=10, r=10, b=10
 
 
 # %% 5. FAMÍLIAS CIGANAS
-
 df_ciganos = df_filtrado.groupby('area_influencia', as_index=False)['familias_ciganas_MIR'].sum()
 total_ciganos_filtrado = df_filtrado['familias_ciganas_MIR'].sum()
 
@@ -530,15 +536,16 @@ fig_ciganos = px.bar(
     color='area_influencia',
     color_discrete_map=mapa_de_cores,
     labels={
-        'area_influencia': 'Área de influência',
+        'area_influencia': '',
         'familias_ciganas_MIR': 'Famílias Ciganas'
     },
     barmode='group',
     text_auto=True,
     opacity=0.85
 )
+fig_ciganos.update_traces(cliponaxis=False)
 fig_ciganos.update_layout(
-    margin={"r": 10, "t": 40, "l": 10, "b": 10},
+    margin={"r": 30, "t": 45, "l": 20, "b": 45, "autoexpand": True},
     height=420,
     bargap=0.25,
     showlegend=False
@@ -802,9 +809,7 @@ fig_pop = px.treemap(
 fig_pop.update_layout(height=450, margin=dict(t=45, l=10, r=10, b=10))
 
 
-
-# %% 10. VAB 
-
+# %% 10. VAB
 var_vab = [
     {"coluna": "VAB_com_serv_2021", "label": "VAB Comércio e Serviços", "escala": "Plasma"},
     {"coluna": "VAB_agro_2021", "label": "VAB Agropecuária", "escala": "Plasma"},
@@ -847,7 +852,7 @@ for idx, var in enumerate(var_vab):
         )
     )
 
-botoes_abs = [
+botoes_vab = [
     dict(
         method="update",
         label=var["label"],
@@ -865,7 +870,7 @@ fig_vab.update_layout(
     map=dict(style="open-street-map", center={"lat": -12.97, "lon": -38.50}, zoom=6),
     updatemenus=[
         dict(
-            buttons=botoes_abs,
+            buttons=botoes_vab,
             direction="down",
             showactive=True,
             x=0.02,
@@ -881,10 +886,7 @@ fig_vab.update_layout(
 )
 
 
-
-# %% 11. EMPREGO
-
-# %% EMPREGO FORMAL: ESTOQUE, SALDO E SETORES
+# %% 11. EMPREGO FORMAL: ESTOQUE, SALDO E SETORES
 df_emp = df_filtrado.copy()
 df_emp["taxa_cresc_emp"] = np.where(
     df_emp["estoque_emprego_formal_valor"] > 0,
@@ -905,7 +907,7 @@ fig_disp_emp = px.scatter(
     labels={
         "estoque_emprego_formal_valor": "Estoque de Empregos Formais (escala log)",
         "taxa_cresc_emp": "Variação Relativa: Saldo / Estoque (%)",
-        "area_influencia": "Área de Influência"
+        "area_influencia": ""
     },
     hover_data={
         "estoque_emprego_formal": True,
@@ -916,7 +918,13 @@ fig_disp_emp = px.scatter(
     }
 )
 fig_disp_emp.add_hline(y=0, line_dash="dash", line_color="#94A3B8", annotation_text="Estabilidade (0%)")
-fig_disp_emp.update_layout(height=430)
+fig_disp_emp.update_layout(
+    height=460,
+    legend_title_text="",
+    xaxis=dict(automargin=True, title_standoff=14),
+    yaxis=dict(automargin=True, title_standoff=14),
+    margin=dict(l=20, r=20, t=65, b=55, autoexpand=True)
+)
 
 # 11.2 BARRAS DIVERGENTES DE SALDO (MAIORES POSITIVOS + TODOS OS NEGATIVOS)
 df_pos = df_emp[df_emp["saldo_emp_formal_valor"] > 0].nlargest(10, "saldo_emp_formal_valor")
@@ -935,12 +943,20 @@ fig_saldo_div = px.bar(
     labels={
         "saldo_emp_formal_valor": "Saldo de Empregos Formais",
         "municipio": "",
-        "direcao": "Saldo"
+        "direcao": ""
     },
     hover_data={"estoque_emprego_formal": True, "area_influencia": True, "direcao": False}
 )
+fig_saldo_div.update_traces(cliponaxis=False)
 fig_saldo_div.add_vline(x=0, line_color="#475569", line_width=1)
-fig_saldo_div.update_layout(height=460, showlegend=True)
+fig_saldo_div.update_layout(
+    height=460,
+    showlegend=True,
+    legend_title_text="",
+    xaxis=dict(automargin=True, title_standoff=14),
+    yaxis=dict(automargin=True, ticksuffix="  "),
+    margin=dict(l=20, r=35, t=50, b=55, autoexpand=True)
+)
 
 # 11.3 COMPOSIÇÃO SETORIAL DO ESTOQUE (100% EMPILHADA POR ÁREA DE INFLUÊNCIA)
 mapa_setores = {
@@ -973,12 +989,18 @@ fig_setores = px.bar(
     orientation="h",
     text=df_setores_long["Participação (%)"].map(lambda v: f"{v:.1f}%" if v >= 5 else ""),
     color_discrete_sequence=["#1B365D", "#1A6B7C", "#2E86AB", "#F59E0B", "#59A14F"],
-    labels={"area_influencia": ""}
+    labels={"area_influencia": "", "Setor": ""}
 )
-fig_setores.update_layout(barmode="stack", xaxis_range=[0, 100], height=340)
+fig_setores.update_layout(
+    barmode="stack",
+    xaxis_range=[0, 100],
+    height=340,
+    legend_title_text="",
+    margin=dict(l=20, r=20, t=50, b=45, autoexpand=True)
+)
 
 
-# %% 12 EDUCAÇÃO 
+# %% 12. EDUCAÇÃO
 
 # 12.1 MAPA TX ANALFABETISMO
 fig_mapa_edu = px.choropleth_map(
@@ -992,14 +1014,14 @@ fig_mapa_edu = px.choropleth_map(
         'territorio_identidade': 'Território de Identidade',
         'area_influencia': 'Área de Influência',
         'analfabetismo': 'Analfabetismo (%)'
-        
     },
     hover_name="municipio",
-    hover_data={"area_influencia": True, 
-                "codigo_ibge": False,
-                "territorio_identidade": True,
-               "analfabetismo": True,
-               },
+    hover_data={
+        "area_influencia": True,
+        "codigo_ibge": False,
+        "territorio_identidade": True,
+        "analfabetismo": True,
+    },
     zoom=7,
     center={"lat": -12.97, "lon": -38.50},
     map_style="open-street-map",
@@ -1022,18 +1044,18 @@ fig_mapa_ideb = px.choropleth_map(
         'IDEB_ensino_medio': 'IDEB Ensino Médio'
     },
     hover_name="municipio",
-    hover_data={"area_influencia": True, 
-                "codigo_ibge": False,
-                "territorio_identidade": True,
-               "IDEB_ensino_medio": True,
-               },
+    hover_data={
+        "area_influencia": True,
+        "codigo_ibge": False,
+        "territorio_identidade": True,
+        "IDEB_ensino_medio": True,
+    },
     zoom=7,
     center={"lat": -12.97, "lon": -38.50},
     map_style="open-street-map",
     opacity=0.7
 )
 fig_mapa_ideb.update_layout(height=460, margin=dict(t=10, l=0, r=0, b=0))
-
 
 
 # %% 13. MAPA INTERATIVO DA TX PESSOAS NO PBF
@@ -1050,8 +1072,7 @@ fig_mapa_pbf = px.choropleth_map(
         'beneficiados_PBF_perc': 'Beneficiados PBF (%)'
     },
     hover_name="municipio",
-    hover_data={"area_influencia": True, 
-                "codigo_ibge": False},
+    hover_data={"area_influencia": True, "codigo_ibge": False},
     zoom=7,
     center={"lat": -12.97, "lon": -38.50},
     map_style="open-street-map",
@@ -1139,8 +1160,6 @@ fig_mapa_empsol.update_layout(
 )
 
 # 14.2 DF CADSOL
-
-# Sincroniza com os municípios ativos nos filtros da barra lateral
 cadsol_filtrado = df_cadsol[df_cadsol["codigo_ibge"].isin(df_filtrado["codigo_ibge"])].copy()
 
 # GRÁFICO A: FORMA DE ORGANIZAÇÃO x STATUS
@@ -1155,9 +1174,16 @@ fig_org = px.bar(
     color_discrete_map={"Aprovado": "#1A6B7C", "Em processo de aprovação": "#94A3B8"},
     labels={"size": "Qtd. de Empreendimentos", "forma_organizacao": "", "status_processo": ""}
 )
-fig_org.update_layout(yaxis={"categoryorder": "total ascending"}, height=380)
+fig_org.update_traces(cliponaxis=False)
+fig_org.update_layout(
+    yaxis={"categoryorder": "total ascending", "automargin": True},
+    xaxis={"automargin": True, "title_standoff": 14},
+    height=380,
+    legend_title_text="",
+    margin=dict(l=20, r=30, t=50, b=45, autoexpand=True)
+)
 
-# %% GRÁFICO B: GÊNERO POR RAMO DE ATUAÇÃO
+# GRÁFICO B: GÊNERO POR RAMO DE ATUAÇÃO
 df_gen_ramo = cadsol_filtrado.groupby("ramo_atuacao", as_index=False)[["mulheres", "homens", "outros_generos"]].sum()
 df_gen_ramo["soma_g"] = df_gen_ramo[["mulheres", "homens", "outros_generos"]].sum(axis=1)
 df_gen_ramo = df_gen_ramo[df_gen_ramo["soma_g"] > 0]
@@ -1184,9 +1210,15 @@ fig_gen_ramo = px.bar(
     color="Gênero",
     orientation="h",
     color_discrete_map={"Mulheres": "#1A6B7C", "Homens": "#1B365D", "Outros gêneros": "#F59E0B"},
-    labels={"Percentual": "Participação (%)", "ramo_atuacao": ""}
+    labels={"Percentual": "Participação (%)", "ramo_atuacao": "", "Gênero": ""}
 )
-fig_gen_ramo.update_layout(barmode="stack", xaxis_range=[0, 100], height=420)
+fig_gen_ramo.update_layout(
+    barmode="stack",
+    xaxis_range=[0, 100],
+    height=420,
+    legend_title_text="",
+    margin=dict(l=20, r=20, t=50, b=45, autoexpand=True)
+)
 
 
 # %% ==========================================================================
@@ -1305,7 +1337,7 @@ with aba_economia:
     with st.container(border=True):
         st.subheader("Densidade Demográfica (hab./km²)")
         exibir_grafico(fig_mapa_dens_dem)
-            
+
     linha1_col1, linha1_col2 = st.columns(2)
     with linha1_col1:
         with st.container(border=True):
@@ -1315,13 +1347,13 @@ with aba_economia:
         with st.container(border=True):
             st.subheader("Produto Interno Bruto - PIB (2023)")
             exibir_grafico(fig_tm_PIB_ai)
-    
+
     with st.container(border=True):
-            st.subheader("Beneficiários no Programa Bolsa Família")
-            exibir_grafico(fig_mapa_pbf)
-    
+        st.subheader("Beneficiários no Programa Bolsa Família")
+        exibir_grafico(fig_mapa_pbf)
+
     st.write("")
-    
+
     st.subheader("🛠️ Mundo do Trabalho")
     a1, a2 = st.columns(2)
     a1.metric(
@@ -1337,7 +1369,6 @@ with aba_economia:
         delta_color="off"
     )
     st.write("")
-    
 
     with st.container(border=True):
         st.subheader("Valor Agregado Bruto - % (2021)")
@@ -1366,12 +1397,23 @@ with aba_economia:
             if excluir_ssa:
                 df_sem_ssa = df_saldo_destaque[df_saldo_destaque["municipio"] != "Salvador"]
                 fig_saldo_sem_ssa = px.bar(
-                    df_sem_ssa, x="saldo_emp_formal_valor", y="municipio", color="direcao",
-                    orientation="h", text_auto=True,
+                    df_sem_ssa,
+                    x="saldo_emp_formal_valor",
+                    y="municipio",
+                    color="direcao",
+                    orientation="h",
+                    text_auto=True,
                     color_discrete_map={"Positivo": "#1A6B7C", "Negativo": "#C0392B"},
-                    labels={"saldo_emp_formal_valor": "Saldo de Empregos Formais", "municipio": "", "direcao": "Saldo"}
+                    labels={"saldo_emp_formal_valor": "Saldo de Empregos Formais", "municipio": "", "direcao": ""}
                 )
+                fig_saldo_sem_ssa.update_traces(cliponaxis=False)
                 fig_saldo_sem_ssa.add_vline(x=0, line_color="#475569", line_width=1)
+                fig_saldo_sem_ssa.update_layout(
+                    legend_title_text="",
+                    xaxis=dict(automargin=True, title_standoff=14),
+                    yaxis=dict(automargin=True, ticksuffix="  "),
+                    margin=dict(l=20, r=35, t=50, b=55, autoexpand=True)
+                )
                 exibir_grafico(fig_saldo_sem_ssa, altura=460)
             else:
                 exibir_grafico(fig_saldo_div, altura=460)
@@ -1385,7 +1427,6 @@ with aba_economia:
     with st.container(border=True):
         st.subheader("Estrutura Setorial do Emprego Formal por Área de Influência (%)")
         exibir_grafico(fig_setores, altura=340)
-
 
 
 # ==============================================================================
@@ -1464,6 +1505,8 @@ with aba_ecosol:
                 color_discrete_sequence=["#1B365D"],
                 labels={"Valor": metrica, "ramo_atuacao": ""}
             )
+            fig_ramo.update_traces(cliponaxis=False)
+            fig_ramo.update_layout(margin=dict(l=20, r=30, t=30, b=45, autoexpand=True))
             exibir_grafico(fig_ramo, altura=370, mostrar_legenda=False)
 
     with c4:
@@ -1471,6 +1514,7 @@ with aba_ecosol:
             st.subheader("Composição de Gênero por Ramo (%)")
             exibir_grafico(fig_gen_ramo, altura=420)
             st.caption("Nota: percentuais calculados sobre os participantes com gênero declarado no CADSOL.")
+
 
 # ==============================================================================
 # ABA 6: NOTAS ESTATÍSTICAS E REFERÊNCIAS
