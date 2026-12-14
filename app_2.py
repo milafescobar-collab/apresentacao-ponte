@@ -1088,34 +1088,6 @@ df_pmq_cursos = (
 df_pmq_cursos["curso"] = df_pmq_cursos["curso"].str.strip().replace(correcoes_cursos)
 df_pmq_cursos = df_pmq_cursos[df_pmq_cursos["curso"] != ""]
 
-# 12.3.1 Mapa de Projetos PMQ
-fig_mapa_pmq = px.choropleth_map(
-    df_filtrado,
-    geojson=geojson_bahia,
-    locations="codigo_ibge",
-    featureidkey="properties.id",
-    color="projetos_pmq",
-    color_continuous_scale=[[0.0, "#E2E8F0"], [0.05, "#93C5FD"], [0.5, "#1A6B7C"], [1.0, "#1B365D"]],
-    labels={
-        "projetos_pmq": "Projetos PMQ",
-        "qtd_cursos_pmq": "Qtd. de Cursos",
-        "area_influencia": "Área de Influência",
-        "territorio_identidade": "Território de Identidade"
-    },
-    hover_name="municipio",
-    hover_data={
-        "codigo_ibge": False,
-        "projetos_pmq": True,
-        "qtd_cursos_pmq": True,
-        "area_influencia": True,
-        "territorio_identidade": True
-    },
-    zoom=7,
-    center={"lat": -12.97, "lon": -38.50},
-    map_style="open-street-map",
-    opacity=0.8
-)
-fig_mapa_pmq.update_layout(height=440, margin=dict(t=10, l=0, r=0, b=0))
 
 
 # %% 13. MAPA INTERATIVO DA TX PESSOAS NO PBF
