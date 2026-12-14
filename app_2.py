@@ -1219,23 +1219,6 @@ with aba_educ:
 # ABA 5: ECONOMIA SOLIDÁRIA
 # ==============================================================================
 with aba_ecosol:
-    total_empsol = df_filtrado['empsol_total'].sum() if 'empsol_total' in df_filtrado.columns else 0
-    total_empsol_aprov = df_filtrado['empsol_aprovado'].sum() if 'empsol_aprovado' in df_filtrado.columns else 0
-    total_empsol_proc_aprov = df_filtrado['empsol_processo_aprovacao'].sum() if 'empsol_processo_aprovacao' in df_filtrado.columns else 0
-
-    m1, m2, m3 = st.columns(3)
-    m1.metric("Total de Empreendimentos", f"{total_empsol:,.0f}".replace(",", "."))
-    m2.metric("Aprovados", f"{total_empsol_aprov:,.0f}".replace(",", "."))
-    m3.metric("Em Processo de Aprovação", f"{total_empsol_proc_aprov:,.0f}".replace(",", "."))
-
-    st.write("")
-
-    with st.container(border=True):
-        st.subheader("Distribuição de Empreendimentos Econômicos Solidários")
-        exibir_grafico(fig_mapa_empsol)
-    st.write("")
-
-    
     total_ees = len(cadsol_filtrado)
     aprovados = (cadsol_filtrado["status_processo"] == "Aprovado").sum()
     total_socios = cadsol_filtrado["total_socios"].sum()
@@ -1250,15 +1233,14 @@ with aba_ecosol:
 
     st.write("")
 
-    c1, c2 = st.columns([1.2, 1])
-    with c1:
-        with st.container(border=True):
-            st.subheader("Distribuição Geográfica")
-            exibir_grafico(fig_mapa_empsol, altura=420)
-    with c2:
-        with st.container(border=True):
-            st.subheader("Forma de Organização e Status")
-            exibir_grafico(fig_org, altura=420)
+    with st.container(border=True):
+        st.subheader("Distribuição de Empreendimentos Econômicos Solidários")
+        exibir_grafico(fig_mapa_empsol)
+    st.write("")
+
+    with st.container(border=True):
+        st.subheader("Forma de Organização e Status")
+        exibir_grafico(fig_org, altura=420)
 
     c3, c4 = st.columns(2)
     with c3:
