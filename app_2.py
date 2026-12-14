@@ -19,28 +19,53 @@ import json
 import plotly.graph_objects as go
 
 # %% ==============================================================================
-# PÁGINA
+# PÁGINA, CORES E TIPOGRAFIA
 # =================================================================================
 
-st.set_page_config(page_title="Meu Dashboard", 
+st.set_page_config(page_title="Relatório de Impacto - Ponte Salvador-Itaparica", 
+                   page_icon="🌉",
                    layout="wide")
 
 st.markdown(
     """
     <style>
+    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap');
+
     /* Paleta centralizada: altere apenas os códigos hexadecimais aqui */
     :root {
         --cor-fundo-pagina: #F5F7FA;
         --cor-fundo-sidebar: #1B365D;
         --cor-texto-sidebar: #FFFFFF;
-        --cor-tag-filtro: #2E86AB;
+        --cor-tag-filtro: #1A6B7C;
         --cor-destaque: #1B365D;
         --cor-card: #FFFFFF;
     }
 
-    /* Fundo da página principal */
-    .stApp {
+    /* Tipografia global (corpo, filtros e textos) */
+    html, body, [class*="css"], .stApp {
+        font-family: 'Inter', sans-serif !important;
         background-color: var(--cor-fundo-pagina);
+        color: #1C2833;
+    }
+
+    /* Títulos e subtítulos com destaque geométrico */
+    h1, h2, h3, [data-testid="stHeading"] {
+        font-family: 'Plus Jakarta Sans', sans-serif !important;
+        letter-spacing: -0.02em;
+        color: var(--cor-destaque);
+    }
+
+    h3 {
+        font-weight: 500 !important;
+        color: #475569 !important;
+    }
+
+    /* Números dos cards st.metric */
+    [data-testid="stMetricValue"] {
+        font-family: 'Plus Jakarta Sans', sans-serif !important;
+        font-weight: 700;
+        font-variant-numeric: tabular-nums;
+        color: var(--cor-destaque);
     }
 
     /* Barra lateral (Sidebar) */
@@ -55,14 +80,28 @@ st.markdown(
         color: var(--cor-texto-sidebar) !important;
     }
 
-    /* Etiquetas (tags) selecionadas dentro do st.multiselect */
-    span[data-baseweb="tag"] {
-        background-color: var(--cor-tag-filtro) !important;
-        color: #FFFFFF !important;
-        border-radius: 6px;
+    /* Caixa do multiselect na barra lateral */
+    [data-testid="stSidebar"] div[data-baseweb="select"] > div {
+        background-color: #F0F4F8 !important;
+        border: 1px solid #33527A !important;
+        border-radius: 8px !important;
     }
 
-    /* Estilo dos containers com borda (efeito card branco) */
+    /* Etiquetas (tags) selecionadas nos filtros */
+    [data-testid="stSidebar"] .stMultiSelect [data-baseweb="tag"],
+    [data-testid="stSidebar"] span[data-baseweb="tag"] {
+        background-color: var(--cor-tag-filtro) !important;
+        color: #FFFFFF !important;
+        border-radius: 6px !important;
+        border: none !important;
+    }
+
+    /* Ícone "x" dentro da etiqueta do filtro */
+    [data-testid="stSidebar"] [data-baseweb="tag"] svg {
+        fill: #E2F1F4 !important;
+    }
+
+    /* Containers com borda (efeito card branco) */
     [data-testid="stVerticalBlockBorderWrapper"] {
         background-color: var(--cor-card);
         border-radius: 10px;
@@ -72,6 +111,7 @@ st.markdown(
 
     /* Abas mais legíveis */
     button[data-baseweb="tab"] {
+        font-family: 'Inter', sans-serif !important;
         font-weight: 600;
         color: #4A5568;
     }
@@ -79,8 +119,8 @@ st.markdown(
         color: var(--cor-destaque) !important;
     }
 
-    /* Aplica altura fixa SOMENTE na imagem dentro da classe .capa-container */
-    .capa-container img {
+    /* Aplica altura fixa SOMENTE na imagem logo após .capa-marker */
+    div:has(.capa-marker) + div [data-testid="stImage"] img {
         height: 420px;
         width: 100%;
         object-fit: cover;
