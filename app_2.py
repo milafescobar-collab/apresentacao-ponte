@@ -1638,6 +1638,9 @@ with aba_ref:
             * **Comunidades quilombolas e aldeias indígenas:** Censo Demográfico IBGE 2022.
             * **Comunidades ciganas:** Dados disponibilizados pelo Ministério da Igualdade Racial (MIR).
             * **Pescadores:** Ministério da Pesca e Aquicultura (Painel Unificado do RGP).
-            * **Indicadores socioeconômicos:** SEI Bahia.
+            * **Indicadores socioeconômicos:** SEI Bahia, PNAD Contínua (IBGE), RAIS(MTE).
+            * **Programa Manoel Querino:** Dados disponibilizados pelo Ministério do Trabalho e Emprego (MTE).
+            * **Empreendimentos Econômicos Solidários:**  Cadastro Nacional de Empreendimentos Econômicos Solidários (CADSOL/MTE).
+            * **Imagens:** Governo do Estado da Bahia.
             """
         )
