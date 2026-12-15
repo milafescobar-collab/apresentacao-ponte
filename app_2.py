@@ -1102,8 +1102,7 @@ fig_mapa_pmq = px.choropleth_map(
         "area_influencia": True,
         "codigo_ibge": False,
         "territorio_identidade": True,
-        "projetos_pmq": True,
-        "cursos": True
+        "projetos_pmq": True
     },
     zoom=7,
     center={"lat": -12.97, "lon": -38.50},
