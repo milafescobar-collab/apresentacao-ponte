@@ -1072,31 +1072,32 @@ fig_mapa_ideb.update_layout(height=460, margin=dict(t=10, l=0, r=0, b=0))
 
 # 12.3 PROGRAMA MANOEL QUERINO
 
-# Quantidade de cursos por município 
-df["qtd_cursos_pmq"] = df["cursos"].fillna("").apply(
-    lambda x: len([c.strip() for c in str(x).split("\n") if c.strip()])
+fig_mapa_pmq = px.choropleth_map(
+    df_filtrado,
+    geojson=geojson_bahia,
+    locations="codigo_ibge",
+    featureidkey="properties.id",
+    color="projetos_pmq",
+    color_continuous_scale='jet_r',
+    labels={
+        'territorio_identidade': 'Território de Identidade',
+        'area_influencia': 'Área de Influência',
+        'projetos_pmq': 'Projetos PMQ'
+    },
+    hover_name="municipio",
+    hover_data={
+        "area_influencia": True,
+        "codigo_ibge": False,
+        "territorio_identidade": True,
+        "projetos_pmq": True,
+        "cursos": True
+    },
+    zoom=7,
+    center={"lat": -12.97, "lon": -38.50},
+    map_style="open-street-map",
+    opacity=0.7
 )
-
-# Padronização leve de grafia nos nomes dos cursos
-correcoes_cursos = {
-    "Cuidador de Idoso": "Cuidador de Idosos",
-    "Auxiliar administrativo": "Auxiliar Administrativo",
-    "Energia Solar Fotovaltaica": "Energia Solar Fotovoltaica",
-    "Recpcionista": "Recepcionista",
-    "Design Gráco com IA": "Design Gráfico com IA",
-    "Informatica": "Informática",
-    "Social Midia": "Social Media",
-}
-
-# Explode a coluna de cursos para contagem real por curso e por município
-df_pmq_cursos = (
-    df_filtrado[["codigo_ibge", "municipio", "area_influencia", "territorio_identidade", "projetos_pmq", "cursos"]]
-    .dropna(subset=["cursos"])
-    .assign(curso=lambda d: d["cursos"].str.split("\n"))
-    .explode("curso")
-)
-df_pmq_cursos["curso"] = df_pmq_cursos["curso"].str.strip().replace(correcoes_cursos)
-df_pmq_cursos = df_pmq_cursos[df_pmq_cursos["curso"] != ""]
+fig_mapa_pmq.update_layout(height=460, margin=dict(t=10, l=0, r=0, b=0))
 
 
 
@@ -1496,7 +1497,13 @@ with aba_educ:
             st.subheader("IDEB Ensino Médio")
             exibir_grafico(fig_mapa_ideb)
 
-    st.write("")
+    st.divider("")
+
+    st.subheader(" Programa Manoel Querino - PMQ")
+    with st.container(border=True):
+        st.subheader("Abrangência de oferta de cursos — PMQ")
+        exibir_grafico(fig_mapa_pmq)
+    
     with st.container(border=True):
         st.subheader("Síntese dos Eixos Temáticos — PMQ")
         st.dataframe(
