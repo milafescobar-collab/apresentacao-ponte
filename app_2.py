@@ -1497,13 +1497,10 @@ with aba_educ:
             st.subheader("IDEB Ensino Médio")
             exibir_grafico(fig_mapa_ideb)
 
-    st.divider("")
+    st.write("")
 
     st.subheader(" Programa Manoel Querino - PMQ")
-    with st.container(border=True):
-        st.subheader("Abrangência de oferta de cursos — PMQ")
-        exibir_grafico(fig_mapa_pmq)
-    
+  
     with st.container(border=True):
         st.subheader("Síntese dos Eixos Temáticos — PMQ")
         st.dataframe(
@@ -1515,10 +1512,11 @@ with aba_educ:
             "Destaque Territorial": st.column_config.TextColumn(width="large"),
         }
     )
-
-
-
-
+        
+    with st.container(border=True):
+        st.subheader("Abrangência de oferta de cursos — PMQ")
+        exibir_grafico(fig_mapa_pmq)
+        
 # ==============================================================================
 # ABA 5: ECONOMIA SOLIDÁRIA
 # ==============================================================================
