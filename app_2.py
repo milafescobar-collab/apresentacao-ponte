@@ -1072,13 +1072,26 @@ fig_mapa_ideb.update_layout(height=460, margin=dict(t=10, l=0, r=0, b=0))
 
 # 12.3 PROGRAMA MANOEL QUERINO
 
+
+valores = df_filtrado["projetos_pmq"].dropna()
+cores_plasma = ["#0d0887", "#5302a3", "#8b0aa5", "#b83289", "#db5c68", "#f48849", "#f0f921"]
+
+if len(valores) > 1 and valores.max() > valores.min():
+    quantis = np.quantile(valores, [0.0, 0.20, 0.40, 0.60, 0.80, 0.95, 1.0])
+    quantis_unicos = np.maximum.accumulate(quantis)
+    posicoes = (quantis_unicos - quantis_unicos.min()) / (quantis_unicos.max() - quantis_unicos.min())
+    posicoes = np.clip(posicoes, 0, 1)
+    escala_quantis = list(zip(posicoes, cores_plasma))
+else:
+    escala_quantis = "Plasma"
+
 fig_mapa_pmq = px.choropleth_map(
     df_filtrado,
     geojson=geojson_bahia,
     locations="codigo_ibge",
     featureidkey="properties.id",
     color="projetos_pmq",
-    color_continuous_scale='Viridis',
+    color_continuous_scale=escala_quantis,
     labels={
         'territorio_identidade': 'Território de Identidade',
         'area_influencia': 'Área de Influência',
@@ -1097,9 +1110,11 @@ fig_mapa_pmq = px.choropleth_map(
     map_style="open-street-map",
     opacity=0.7
 )
-fig_mapa_pmq.update_layout(height=460, margin=dict(t=10, l=0, r=0, b=0))
-
-
+fig_mapa_pmq.update_layout(
+    margin={"r": 0, "t": 10, "l": 0, "b": 0},
+    height=450,
+    coloraxis_colorbar=dict(title="Densidade (hab./km²)")
+)
 
 # %% 13. MAPA INTERATIVO DA TX PESSOAS NO PBF
 fig_mapa_pbf = px.choropleth_map(
