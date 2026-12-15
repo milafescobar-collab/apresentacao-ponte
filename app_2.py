@@ -1513,10 +1513,10 @@ with aba_educ:
 
     st.write("")
 
-    st.subheader(" Programa Manoel Querino - PMQ")
+    st.subheader("🖋️ Programa Manoel Querino - PMQ")
   
     with st.container(border=True):
-        st.subheader("Síntese dos Eixos Temáticos — PMQ")
+        st.subheader("Síntese dos Eixos Temáticos")
         st.dataframe(
         df_resumo_eixos,
         hide_index=True,
@@ -1528,7 +1528,7 @@ with aba_educ:
     )
         
     with st.container(border=True):
-        st.subheader("Abrangência de oferta de cursos — PMQ")
+        st.subheader("Abrangência de Oferta de Cursos")
         exibir_grafico(fig_mapa_pmq)
         
 # ==============================================================================
