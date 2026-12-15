@@ -270,6 +270,9 @@ colunas_decimais = [
 for col in colunas_decimais:
     df[col] = df[col].astype(str).str.replace(',', '.').astype(float)
 
+# Limpeza de projetos_pmq
+df["projetos_pmq"] = df["projetos_pmq"].fillna(0).astype(int)
+
 # %% CARREGAMENTO E LIMPEZA DOS DADOS DO CADSOL
 
 df_cadsol = pd.read_csv(
@@ -295,6 +298,16 @@ df_cadsol["ramo_atuacao"] = df_cadsol["ramo_atuacao"].fillna("Não informado")
 for c in ["mulheres", "homens", "outros_generos", "total_socios"]:
     df_cadsol[c] = df_cadsol[c].fillna(0).astype(int)
 
+# TABELA DADOS DOS CURSOS PMQ:
+    df_resumo_eixos = pd.DataFrame([
+    {"Eixo Temático": "Energias Renováveis e Meio Ambiente", "Ofertas": 52, "% Total": "31,7%", "Cursos Distintos": 7, "Municípios": 10, "Destaque Territorial": "100% concentrado no Metropolitano de Salvador (38,2% do território)"},
+    {"Eixo Temático": "Tecnologia, IA e Design Digital", "Ofertas": 45, "% Total": "27,4%", "Cursos Distintos": 17, "Municípios": 11, "Destaque Territorial": "100% concentrado no Metropolitano de Salvador (33,1% do território)"},
+    {"Eixo Temático": "Turismo, Cultura e Eventos", "Ofertas": 17, "% Total": "10,4%", "Cursos Distintos": 10, "Municípios": 9, "Destaque Territorial": "Principal eixo do Recôncavo (42,9% das ofertas)"},
+    {"Eixo Temático": "Beleza, Estética e Gastronomia", "Ofertas": 15, "% Total": "9,1%", "Cursos Distintos": 10, "Municípios": 4, "Destaque Territorial": "Principal eixo do Baixo Sul (57,1% das ofertas, em Valença)"},
+    {"Eixo Temático": "Gestão, Comércio e Economia Solidária", "Ofertas": 13, "% Total": "7,9%", "Cursos Distintos": 11, "Municípios": 4, "Destaque Territorial": "Distribuído entre Recôncavo (28,6%), Baixo Sul (21,4%) e RMS"},
+    {"Eixo Temático": "Indústria, Naval e Operações", "Ofertas": 13, "% Total": "7,9%", "Cursos Distintos": 12, "Municípios": 4, "Destaque Territorial": "Forte peso no Recôncavo (28,6%, puxado pelo polo naval em SAJ)"},
+    {"Eixo Temático": "Cuidados, Educação e Serviços", "Ofertas": 9, "% Total": "5,5%", "Cursos Distintos": 6, "Municípios": 3, "Destaque Territorial": "Presente apenas no Metropolitano de Salvador"},
+])
 
 # %% ==============================================================================
 # BARRA LATERAL COM FILTROS
@@ -1057,6 +1070,50 @@ fig_mapa_ideb = px.choropleth_map(
 )
 fig_mapa_ideb.update_layout(height=460, margin=dict(t=10, l=0, r=0, b=0))
 
+# 12.3 PROGRAMA MANOEL QUERINO
+
+
+valores = df_filtrado["projetos_pmq"].dropna()
+cores_plasma = ["#0d0887", "#5302a3", "#8b0aa5", "#b83289", "#db5c68", "#f48849", "#f0f921"]
+
+if len(valores) > 1 and valores.max() > valores.min():
+    quantis = np.quantile(valores, [0.0, 0.20, 0.40, 0.60, 0.80, 0.95, 1.0])
+    quantis_unicos = np.maximum.accumulate(quantis)
+    posicoes = (quantis_unicos - quantis_unicos.min()) / (quantis_unicos.max() - quantis_unicos.min())
+    posicoes = np.clip(posicoes, 0, 1)
+    escala_quantis = list(zip(posicoes, cores_plasma))
+else:
+    escala_quantis = "Plasma"
+
+fig_mapa_pmq = px.choropleth_map(
+    df_filtrado,
+    geojson=geojson_bahia,
+    locations="codigo_ibge",
+    featureidkey="properties.id",
+    color="projetos_pmq",
+    color_continuous_scale=escala_quantis,
+    labels={
+        'territorio_identidade': 'Território de Identidade',
+        'area_influencia': 'Área de Influência',
+        'projetos_pmq': 'Projetos PMQ'
+    },
+    hover_name="municipio",
+    hover_data={
+        "area_influencia": True,
+        "codigo_ibge": False,
+        "territorio_identidade": True,
+        "projetos_pmq": True
+    },
+    zoom=7,
+    center={"lat": -12.97, "lon": -38.50},
+    map_style="open-street-map",
+    opacity=0.7
+)
+fig_mapa_pmq.update_layout(
+    margin={"r": 0, "t": 10, "l": 0, "b": 0},
+    height=450,
+    coloraxis_colorbar=dict(title="Densidade (hab./km²)")
+)
 
 # %% 13. MAPA INTERATIVO DA TX PESSOAS NO PBF
 fig_mapa_pbf = px.choropleth_map(
@@ -1454,7 +1511,26 @@ with aba_educ:
             st.subheader("IDEB Ensino Médio")
             exibir_grafico(fig_mapa_ideb)
 
+    st.write("")
 
+    st.subheader("🖋️ Programa Manoel Querino - PMQ")
+  
+    with st.container(border=True):
+        st.subheader("Síntese dos Eixos Temáticos")
+        st.dataframe(
+        df_resumo_eixos,
+        hide_index=True,
+        use_container_width=True,
+        column_config={
+            "Eixo Temático": st.column_config.TextColumn(width="medium"),
+            "Destaque Territorial": st.column_config.TextColumn(width="large"),
+        }
+    )
+        
+    with st.container(border=True):
+        st.subheader("Abrangência de Oferta de Cursos")
+        exibir_grafico(fig_mapa_pmq)
+        
 # ==============================================================================
 # ABA 5: ECONOMIA SOLIDÁRIA
 # ==============================================================================
@@ -1562,6 +1638,9 @@ with aba_ref:
             * **Comunidades quilombolas e aldeias indígenas:** Censo Demográfico IBGE 2022.
             * **Comunidades ciganas:** Dados disponibilizados pelo Ministério da Igualdade Racial (MIR).
             * **Pescadores:** Ministério da Pesca e Aquicultura (Painel Unificado do RGP).
-            * **Indicadores socioeconômicos:** SEI Bahia.
+            * **Indicadores socioeconômicos:** SEI Bahia, PNAD Contínua (IBGE), RAIS(MTE).
+            * **Programa Manoel Querino:** Dados disponibilizados pelo Ministério do Trabalho e Emprego (MTE).
+            * **Empreendimentos Econômicos Solidários:**  Cadastro Nacional de Empreendimentos Econômicos Solidários (CADSOL/MTE).
+            * **Imagens:** Governo do Estado da Bahia.
             """
         )
