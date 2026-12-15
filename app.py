@@ -362,7 +362,7 @@ if df_filtrado.empty:
 
 # %% 1. MAPEAMENTO DE CORES CATEGÓRICAS
 categorias_unicas = sorted(df['area_influencia'].unique())
-cores = ['#e15759', '#59a14f', '#4e79a7']
+cores = ['#e15759', '#1A6B7C', '#1B365D']
 mapa_de_cores = {cat: cores[i % len(cores)] for i, cat in enumerate(categorias_unicas)}
 
 categorias_unicas_terrtorio = sorted(df['territorio_identidade'].unique())
