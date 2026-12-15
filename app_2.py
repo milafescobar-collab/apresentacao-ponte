@@ -1078,7 +1078,7 @@ fig_mapa_pmq = px.choropleth_map(
     locations="codigo_ibge",
     featureidkey="properties.id",
     color="projetos_pmq",
-    color_continuous_scale='jet_r',
+    color_continuous_scale='Viridis',
     labels={
         'territorio_identidade': 'Território de Identidade',
         'area_influencia': 'Área de Influência',
