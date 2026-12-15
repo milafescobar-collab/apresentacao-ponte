@@ -1498,7 +1498,7 @@ with aba_educ:
 
     st.write("")
     with st.container(border=True):
-    st.subheader("Síntese dos Eixos Temáticos — PMQ")
+        st.subheader("Síntese dos Eixos Temáticos — PMQ")
         st.dataframe(
         df_resumo_eixos,
         hide_index=True,
