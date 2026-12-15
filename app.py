@@ -1640,7 +1640,7 @@ with aba_ref:
             * **Pescadores:** Ministério da Pesca e Aquicultura (Painel Unificado do RGP).
             * **Indicadores socioeconômicos:** SEI Bahia, PNAD Contínua (IBGE), RAIS(MTE).
             * **Programa Manoel Querino:** Dados disponibilizados pelo Ministério do Trabalho e Emprego (MTE).
-            * **Empreendimentos Econômicos Solidários:**  Cadastro Nacional de Empreendimentos Econômicos Solidários (CADSOL/MTE).
+            * **Empreendimentos Econômicos Solidários:**  Cadastro Nacional de Empreendimentos Econômicos Solidários (CADSOL/MTE). Período dos dados: de setembro de 2023 a setembro de 2026.
             * **Imagens:** Governo do Estado da Bahia.
             """
         )
