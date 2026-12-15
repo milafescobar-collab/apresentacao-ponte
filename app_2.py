@@ -298,6 +298,16 @@ df_cadsol["ramo_atuacao"] = df_cadsol["ramo_atuacao"].fillna("Não informado")
 for c in ["mulheres", "homens", "outros_generos", "total_socios"]:
     df_cadsol[c] = df_cadsol[c].fillna(0).astype(int)
 
+# TABELA DADOS DOS CURSOS PMQ:
+    df_resumo_eixos = pd.DataFrame([
+    {"Eixo Temático": "Energias Renováveis e Meio Ambiente", "Ofertas": 52, "% Total": "31,7%", "Cursos Distintos": 7, "Municípios": 10, "Destaque Territorial": "100% concentrado no Metropolitano de Salvador (38,2% do território)"},
+    {"Eixo Temático": "Tecnologia, IA e Design Digital", "Ofertas": 45, "% Total": "27,4%", "Cursos Distintos": 17, "Municípios": 11, "Destaque Territorial": "100% concentrado no Metropolitano de Salvador (33,1% do território)"},
+    {"Eixo Temático": "Turismo, Cultura e Eventos", "Ofertas": 17, "% Total": "10,4%", "Cursos Distintos": 10, "Municípios": 9, "Destaque Territorial": "Principal eixo do Recôncavo (42,9% das ofertas)"},
+    {"Eixo Temático": "Beleza, Estética e Gastronomia", "Ofertas": 15, "% Total": "9,1%", "Cursos Distintos": 10, "Municípios": 4, "Destaque Territorial": "Principal eixo do Baixo Sul (57,1% das ofertas, em Valença)"},
+    {"Eixo Temático": "Gestão, Comércio e Economia Solidária", "Ofertas": 13, "% Total": "7,9%", "Cursos Distintos": 11, "Municípios": 4, "Destaque Territorial": "Distribuído entre Recôncavo (28,6%), Baixo Sul (21,4%) e RMS"},
+    {"Eixo Temático": "Indústria, Naval e Operações", "Ofertas": 13, "% Total": "7,9%", "Cursos Distintos": 12, "Municípios": 4, "Destaque Territorial": "Forte peso no Recôncavo (28,6%, puxado pelo polo naval em SAJ)"},
+    {"Eixo Temático": "Cuidados, Educação e Serviços", "Ofertas": 9, "% Total": "5,5%", "Cursos Distintos": 6, "Municípios": 3, "Destaque Territorial": "Presente apenas no Metropolitano de Salvador"},
+])
 
 # %% ==============================================================================
 # BARRA LATERAL COM FILTROS
@@ -1486,7 +1496,19 @@ with aba_educ:
             st.subheader("IDEB Ensino Médio")
             exibir_grafico(fig_mapa_ideb)
 
-    
+
+    with st.container(border=True):
+    st.subheader("Síntese dos Eixos Temáticos — PMQ")
+    st.dataframe(
+        df_resumo_eixos,
+        hide_index=True,
+        use_container_width=True,
+        column_config={
+            "Eixo Temático": st.column_config.TextColumn(width="medium"),
+            "Destaque Territorial": st.column_config.TextColumn(width="large"),
+        }
+    )
+
 
 
 # ==============================================================================
