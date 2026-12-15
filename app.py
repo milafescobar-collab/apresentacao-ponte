@@ -1299,7 +1299,7 @@ with aba_vs:
     qtd_municipios_filtrados = df_filtrado['municipio'].nunique()
 
     k1, k2, k3, k4, k5 = st.columns(5)
-    k1.metric("Municípios no Filtro", f"{qtd_municipios_filtrados}")
+    k1.metric("Municípios", f"{qtd_municipios_filtrados}")
     k2.metric("População Total", f"{total_pop_filtrada:,.0f}".replace(",", "."))
     k3.metric("Pescadores", f"{total_pescadores_filtrado:,.0f}".replace(",", "."))
     k4.metric("Comunidades Quilombolas", f"{total_quilombos_filtrado:,.0f}".replace(",", "."))
