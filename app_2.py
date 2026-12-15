@@ -1496,9 +1496,18 @@ with aba_educ:
             st.subheader("IDEB Ensino Médio")
             exibir_grafico(fig_mapa_ideb)
 
-
+    st.write("")
     with st.container(border=True):
     st.subheader("Síntese dos Eixos Temáticos — PMQ")
+        st.dataframe(
+        df_resumo_eixos,
+        hide_index=True,
+        use_container_width=True,
+        column_config={
+            "Eixo Temático": st.column_config.TextColumn(width="medium"),
+            "Destaque Territorial": st.column_config.TextColumn(width="large"),
+        }
+    )
 
 
 
